@@ -1,0 +1,148 @@
+import { BUSINESS, INDUSTRIES, NAV_ROUTES, SERVICES } from '../data/mawidaData';
+
+interface FooterProps {
+  onNavigate: (path: string) => void;
+}
+
+export function Footer({ onNavigate }: FooterProps) {
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
+  return (
+    <footer className="bg-[#172D3A] text-white on-navy border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="space-y-4">
+            <a
+              href="/"
+              onClick={(e) => handleLink(e, '/')}
+              aria-label="Mawida Laundry & Dry Cleaners Home"
+              className="inline-flex items-center justify-start h-[86px] w-[206px] overflow-hidden shrink-0"
+            >
+              <img
+                src="/assets/aistudio/Mawida_Logox_325d27a6.png"
+                alt="Mawida Laundry & Dry Cleaners"
+                className="w-[244px] h-[244px] max-w-none shrink-0 -ml-[26px] object-contain"
+              />
+            </a>
+            <h2 className="sr-only">{BUSINESS.name}</h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              Your premier laundry partner in Randburg, Johannesburg. Professional
+              laundry, dry cleaning, specialised garment care, and commercial laundry
+              solutions.
+            </p>
+            <div className="space-y-2 text-sm text-white/85">
+              <p>
+                <span className="font-semibold text-white">Address:</span>{' '}
+                {BUSINESS.address.fullDisplay}
+              </p>
+              <p>
+                <span className="font-semibold text-white">Telephone:</span>{' '}
+                <a
+                  href={BUSINESS.phoneHref}
+                  className="text-[#8FD3E8] hover:underline tabular-nums font-medium"
+                >
+                  {BUSINESS.phoneDisplay}
+                </a>
+              </p>
+              <p className="tabular-nums">
+                <span className="font-semibold text-white">Hours:</span>{' '}
+                {BUSINESS.hours.displayLine}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white/90 mb-3">
+              Navigation
+            </h3>
+            <ul className="space-y-1">
+              {NAV_ROUTES.map((item) => (
+                <li key={item.path}>
+                  <a
+                    href={item.path}
+                    onClick={(e) => handleLink(e, item.path)}
+                    className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white/90 mb-3">
+              Services
+            </h3>
+            <ul className="space-y-1">
+              {SERVICES.map((service) => (
+                <li key={service.id}>
+                  <a
+                    href={`/services#${service.id}`}
+                    onClick={(e) => handleLink(e, `/services#${service.id}`)}
+                    className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                  >
+                    {service.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white/90 mb-3">
+              Commercial Laundry
+            </h3>
+            <ul className="space-y-1 mb-6">
+              {INDUSTRIES.map((ind) => (
+                <li key={ind.id}>
+                  <a
+                    href={`/commercial-laundry#${ind.id}`}
+                    onClick={(e) =>
+                      handleLink(e, `/commercial-laundry#${ind.id}`)
+                    }
+                    className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                  >
+                    {ind.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white/90 mb-2">
+              Legal
+            </h3>
+            <ul className="space-y-1">
+              <li>
+                <a
+                  href="/privacy-policy"
+                  onClick={(e) => handleLink(e, '/privacy-policy')}
+                  className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                >
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/terms-and-conditions"
+                  onClick={(e) => handleLink(e, '/terms-and-conditions')}
+                  className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                >
+                  Terms &amp; Conditions
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/70">
+          <p>&copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
+          <p>Ferndale, Randburg · Johannesburg, South Africa</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

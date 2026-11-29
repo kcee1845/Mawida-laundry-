@@ -1,0 +1,6 @@
+{
+  "name": "Mawida Laundry & Dry Cleaners",
+  "description": "Professional laundry, dry cleaning, garment care, sneaker cleaning, carpet cleaning, and commercial laundry services in Ferndale, Randburg, Johannesburg.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
