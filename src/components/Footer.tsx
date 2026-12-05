@@ -1,4 +1,10 @@
-import { BUSINESS, INDUSTRIES, NAV_ROUTES, SERVICES } from '../data/mawidaData';
+import {
+  AREA_MICROSITES,
+  BUSINESS,
+  INDUSTRIES,
+  NAV_ROUTES,
+  SERVICES,
+} from '../data/mawidaData';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -81,8 +87,8 @@ export function Footer({ onNavigate }: FooterProps) {
               {SERVICES.map((service) => (
                 <li key={service.id}>
                   <a
-                    href={`/services#${service.id}`}
-                    onClick={(e) => handleLink(e, `/services#${service.id}`)}
+                    href={`/services/${service.id}`}
+                    onClick={(e) => handleLink(e, `/services/${service.id}`)}
                     className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
                   >
                     {service.name}
@@ -138,9 +144,38 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/70">
-          <p>&copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
-          <p>Ferndale, Randburg · Johannesburg, South Africa</p>
+        <div className="mt-10 pt-6 border-t border-white/15 space-y-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
+            <span className="font-semibold text-white">Areas Served:</span>
+            {AREA_MICROSITES.map((area, idx) => (
+              <span key={area.slug} className="inline-flex items-center gap-3">
+                {idx > 0 && <span aria-hidden="true" className="text-white/40">·</span>}
+                <a
+                  href={area.path}
+                  onClick={(e) => handleLink(e, area.path)}
+                  className="text-[#8FD3E8] hover:underline"
+                >
+                  {area.name}
+                </a>
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/70">
+            <p>&copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
+            <p>
+              Website designed by{' '}
+              <span className="font-medium text-white/90">GSN Designs</span>{' '}
+              <span aria-hidden="true" className="text-white/40">·</span>{' '}
+              <a
+                href="tel:+27787111811"
+                className="text-[#8FD3E8] hover:underline tabular-nums"
+              >
+                0787111811
+              </a>
+            </p>
+            <p>Ferndale, Randburg · Johannesburg, South Africa</p>
+          </div>
         </div>
       </div>
     </footer>

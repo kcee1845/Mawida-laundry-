@@ -8,7 +8,16 @@ import {
   INDUSTRIES,
 } from '../data/mawidaData';
 
-export function CommercialPage() {
+interface CommercialPageProps {
+  onNavigate: (path: string) => void;
+}
+
+export function CommercialPage({ onNavigate }: CommercialPageProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <div>
       <BlendedHeroSlider
@@ -27,6 +36,7 @@ export function CommercialPage() {
           alt: 'Stacks of freshly laundered and pressed commercial hospitality linen at Mawida',
           caption: 'Commercial Linen & Uniform Processing',
         }}
+        onNavigate={onNavigate}
       />
 
       {/* Industries We Serve */}
@@ -64,9 +74,9 @@ export function CommercialPage() {
                       <p className="text-[#4A5B66] mt-0.5">{industry.solutions}</p>
                     </div>
                     <div>
-                      <h5 className="font-display font-semibold text-[#172D3A]">
+                      <h4 className="font-display font-semibold text-[#172D3A]">
                         Customised Service Requirements
-                      </h5>
+                      </h4>
                       <p className="text-[#4A5B66] mt-0.5">{industry.requirements}</p>
                     </div>
                   </div>
@@ -95,7 +105,31 @@ export function CommercialPage() {
               Trusted by Businesses and Organisations
             </h2>
             <p className="text-[#4A5B66]">
-              We value lasting business relationships and consistent service quality for our clients.
+              We value lasting business relationships and consistent service quality across{' '}
+              <a
+                href="/services#dry-cleaning"
+                onClick={(e) => handleNav(e, '/services#dry-cleaning')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                dry cleaning
+              </a>
+              ,{' '}
+              <a
+                href="/services#wash-and-iron"
+                onClick={(e) => handleNav(e, '/services#wash-and-iron')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                wash &amp; iron
+              </a>
+              , and{' '}
+              <a
+                href="/services#tailoring"
+                onClick={(e) => handleNav(e, '/services#tailoring')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                garment alterations
+              </a>
+              .
             </p>
           </div>
           <ClientLogoGrid />

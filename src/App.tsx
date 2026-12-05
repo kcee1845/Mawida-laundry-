@@ -3,26 +3,29 @@ import { MotionConfig } from 'motion/react';
 import { Footer } from './components/Footer';
 import { MobileActionBar } from './components/MobileActionBar';
 import { Navbar } from './components/Navbar';
-import { BUSINESS, ROUTES, SERVICES, type RoutePath } from './data/mawidaData';
+import { resolveAnyRoute } from './data/mawidaData';
+import {
+  buildStructuredDataGraph,
+  getCanonicalUrl,
+  getSocialImageUrl,
+} from './data/seoSchema';
 import { AboutPage } from './pages/AboutPage';
+import { AreaMicrositePage } from './pages/AreaMicrositePage';
 import { CommercialPage } from './pages/CommercialPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import { ServicesPage } from './pages/ServicesPage';
+import { SingleServicePage } from './pages/SingleServicePage';
 
 interface LocationState {
-  pathname: RoutePath;
+  pathname: string;
   hash: string;
   serviceParam: string | null;
 }
 
-function normalizePath(rawPath: string): RoutePath {
-  const cleaned = rawPath.replace(/\/+$/, '') || '/';
-  if (cleaned in ROUTES) {
-    return cleaned as RoutePath;
-  }
-  return '/';
+function normalizePath(rawPath: string): string {
+  return resolveAnyRoute(rawPath).pathname;
 }
 
 function readLocation(): LocationState {
@@ -39,6 +42,7 @@ function readLocation(): LocationState {
 
 export default function App() {
   const [loc, setLoc] = useState<LocationState>(() => readLocation());
+  const [navTick, setNavTick] = useState(0);
 
   const navigate = useCallback((target: string) => {
     const url = new URL(target, window.location.origin);
@@ -59,6 +63,7 @@ export default function App() {
       hash: nextHash,
       serviceParam: nextService,
     });
+    setNavTick((prev) => prev + 1);
   }, []);
 
   useEffect(() => {
@@ -69,20 +74,43 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  const resolved = resolveAnyRoute(loc.pathname);
+
   useEffect(() => {
-    const meta = ROUTES[loc.pathname];
+    const meta = resolved.meta;
+    const origin = window.location.origin;
+    const canonicalUrl = getCanonicalUrl(resolved.pathname, origin);
+    const socialImageUrl = getSocialImageUrl(origin);
+
     document.title = meta.title;
 
-    const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute('content', meta.description);
+    const setMetaTag = (selector: string, attrName: 'name' | 'property', key: string, content: string) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attrName, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
 
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', meta.ogTitle);
+    setMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.ogTitle);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.ogDescription);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', socialImageUrl);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', meta.ogTitle);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.ogDescription);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', socialImageUrl);
 
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', meta.ogDescription);
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', canonicalUrl);
 
-    // Maintain DryCleaningOrLaundry Schema.org JSON-LD using safe textContent
     const existingScript = document.getElementById('mawida-jsonld');
     const schemaScript =
       existingScript instanceof HTMLScriptElement
@@ -91,44 +119,14 @@ export default function App() {
 
     schemaScript.id = 'mawida-jsonld';
     schemaScript.type = 'application/ld+json';
-    schemaScript.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'DryCleaningOrLaundry',
-      name: BUSINESS.name,
-      url: window.location.origin,
-      telephone: BUSINESS.phoneE164,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: BUSINESS.address.streetAddress,
-        addressLocality: BUSINESS.address.addressLocality,
-        addressRegion: BUSINESS.address.addressRegion,
-        addressCountry: BUSINESS.address.addressCountry,
-      },
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-          opens: '07:30',
-          closes: '18:00',
-        },
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: 'Saturday',
-          opens: '08:00',
-          closes: '17:00',
-        },
-      ],
-      areaServed: ['Randburg', 'Johannesburg'],
-      makesOffer: SERVICES.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.name },
-      })),
-    });
+    schemaScript.textContent = JSON.stringify(
+      buildStructuredDataGraph(resolved.pathname, origin)
+    );
 
     if (!existingScript) {
       document.head.appendChild(schemaScript);
     }
-  }, [loc.pathname]);
+  }, [resolved]);
 
   useEffect(() => {
     if (loc.hash) {
@@ -142,7 +140,7 @@ export default function App() {
       }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [loc.pathname, loc.hash]);
+  }, [loc.pathname, loc.hash, navTick]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -154,22 +152,37 @@ export default function App() {
           Skip to main content
         </a>
 
-        <Navbar currentPath={loc.pathname} onNavigate={navigate} />
+        <Navbar currentPath={resolved.meta.path} onNavigate={navigate} />
 
         <main id="main-content" className="flex-1">
-          {loc.pathname === '/' && <HomePage onNavigate={navigate} />}
-          {loc.pathname === '/services' && (
+          {resolved.kind === 'static' && resolved.pathname === '/' && (
+            <HomePage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/services' && (
             <ServicesPage onNavigate={navigate} activeHash={loc.hash} />
           )}
-          {loc.pathname === '/commercial-laundry' && <CommercialPage />}
-          {loc.pathname === '/about-us' && <AboutPage onNavigate={navigate} />}
-          {loc.pathname === '/contact' && (
-            <ContactPage preselectedServiceSlug={loc.serviceParam} />
+          {resolved.kind === 'service' && (
+            <SingleServicePage service={resolved.service} onNavigate={navigate} />
           )}
-          {loc.pathname === '/privacy-policy' && (
+          {resolved.kind === 'area' && (
+            <AreaMicrositePage area={resolved.area} onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/commercial-laundry' && (
+            <CommercialPage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/about-us' && (
+            <AboutPage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/contact' && (
+            <ContactPage
+              preselectedServiceSlug={loc.serviceParam}
+              onNavigate={navigate}
+            />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/privacy-policy' && (
             <PrivacyPolicyPage onNavigate={navigate} />
           )}
-          {loc.pathname === '/terms-and-conditions' && (
+          {resolved.kind === 'static' && resolved.pathname === '/terms-and-conditions' && (
             <TermsPage onNavigate={navigate} />
           )}
         </main>

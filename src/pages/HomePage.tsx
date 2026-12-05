@@ -5,6 +5,7 @@ import { ContactActions } from '../components/ContactActions';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { ResilientImage } from '../components/ResilientImage';
 import {
+  AREA_MICROSITES,
   BUSINESS,
   GENERATED_IMAGES,
   HOME_FAQS,
@@ -82,8 +83,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
                 <div className="mt-5 pt-4 border-t border-[#D5DDE3]/70">
                   <a
-                    href={`/services#${service.id}`}
-                    onClick={(e) => handleNav(e, `/services#${service.id}`)}
+                    href={`/services/${service.id}`}
+                    onClick={(e) => handleNav(e, `/services/${service.id}`)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#076F85] hover:underline"
                   >
                     <span>Explore {service.name}</span>
@@ -261,8 +262,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   stretching for improved comfort.
                 </p>
                 <a
-                  href="/services#sneaker-cleaning"
-                  onClick={(e) => handleNav(e, '/services#sneaker-cleaning')}
+                  href="/services/sneaker-cleaning"
+                  onClick={(e) => handleNav(e, '/services/sneaker-cleaning')}
                   className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-[#076F85] hover:underline"
                 >
                   <span>View Footwear Services</span>
@@ -288,8 +289,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   solutions assessed by our team.
                 </p>
                 <a
-                  href="/services#carpet-cleaning"
-                  onClick={(e) => handleNav(e, '/services#carpet-cleaning')}
+                  href="/services/carpet-cleaning"
+                  onClick={(e) => handleNav(e, '/services/carpet-cleaning')}
                   className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-[#076F85] hover:underline"
                 >
                   <span>View Carpet Cleaning</span>
@@ -312,25 +313,65 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <div>
                 <dt className="font-semibold text-[#172D3A]">Professional Fabric Care</dt>
                 <dd className="text-[#4A5B66]">
-                  Different fabrics and garments receive appropriate individual care.
+                  Different fabrics and garments receive appropriate individual care across our{' '}
+                  <a
+                    href="/services"
+                    onClick={(e) => handleNav(e, '/services')}
+                    className="font-semibold text-[#076F85] hover:underline"
+                  >
+                    eight specialised cleaning services
+                  </a>
+                  .
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-[#172D3A]">Quality Assurance &amp; In-House Equipment</dt>
                 <dd className="text-[#4A5B66]">
-                  Consistent processes backed by attention to detail and in-house machinery.
+                  Consistent processes backed by attention to detail and in-house machinery.{' '}
+                  <a
+                    href="/about-us"
+                    onClick={(e) => handleNav(e, '/about-us')}
+                    className="font-semibold text-[#076F85] hover:underline"
+                  >
+                    Learn more about Mawida
+                  </a>
+                  .
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-[#172D3A]">Reliable Turnaround</dt>
                 <dd className="text-[#4A5B66]">
-                  We work towards agreed collection times; priority service is subject to
-                  availability.
+                  We work towards agreed collection times for households and{' '}
+                  <a
+                    href="/commercial-laundry"
+                    onClick={(e) => handleNav(e, '/commercial-laundry')}
+                    className="font-semibold text-[#076F85] hover:underline"
+                  >
+                    commercial laundry partners
+                  </a>
+                  ; priority service is subject to availability.
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-[#172D3A]">Convenient Ferndale Location</dt>
-                <dd className="text-[#4A5B66]">{BUSINESS.address.fullDisplay}</dd>
+                <dd className="text-[#4A5B66]">
+                  <a
+                    href={BUSINESS.directionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#076F85] hover:underline"
+                  >
+                    {BUSINESS.address.fullDisplay}
+                  </a>{' '}
+                  ·{' '}
+                  <a
+                    href="/contact"
+                    onClick={(e) => handleNav(e, '/contact')}
+                    className="font-semibold text-[#076F85] hover:underline"
+                  >
+                    Contact &amp; Hours
+                  </a>
+                </dd>
               </div>
             </dl>
           </div>
@@ -340,6 +381,35 @@ export function HomePage({ onNavigate }: HomePageProps) {
               Frequently Asked Questions
             </h2>
             <FaqAccordion items={HOME_FAQS} idPrefix="home-faq" />
+          </div>
+        </div>
+      </section>
+
+      {/* Suburbs & Areas Served */}
+      <section className="py-12 lg:py-14 border-t border-[#D5DDE3]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="max-w-2xl mx-auto text-center">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A]">
+              Serving Randburg, Sandton &amp; Surrounding Suburbs
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[#4A5B66]">
+              Select your suburb to view local drop-off information and single-service pages linked
+              directly to {BUSINESS.address.shortDisplay}.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {AREA_MICROSITES.map((area) => (
+              <a
+                key={area.slug}
+                href={area.path}
+                onClick={(e) => handleNav(e, area.path)}
+                className="flex items-center justify-between gap-2 min-h-[46px] px-4 py-2.5 rounded-xl border border-[#D5DDE3] bg-white text-sm font-semibold text-[#172D3A] hover:border-[#076F85] hover:text-[#076F85] transition-colors"
+              >
+                <span>{area.name}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#076F85] shrink-0" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
       </section>

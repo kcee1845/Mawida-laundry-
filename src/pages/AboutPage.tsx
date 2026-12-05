@@ -8,6 +8,11 @@ interface AboutPageProps {
 }
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <div>
       <BlendedHeroSlider
@@ -33,11 +38,57 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               Get to Know Mawida Laundry &amp; Dry Cleaners
             </h2>
             <p className="text-[#4A5B66] leading-relaxed">
-              Located at 163 Bram Fischer Drive in Ferndale, Randburg, Johannesburg, Mawida Laundry
-              &amp; Dry Cleaners provides complete fabric care for individuals, families, film
-              production companies, hospitality businesses, restaurants, and healthcare facilities.
-              Combining fabric expertise, in-house equipment, and eight specialised services, we
-              serve as a reliable one-stop laundry destination.
+              Located at{' '}
+              <a
+                href={BUSINESS.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                163 Bram Fischer Drive in Ferndale, Randburg
+              </a>
+              , Johannesburg, Mawida Laundry &amp; Dry Cleaners provides complete fabric care for
+              individuals, families,{' '}
+              <a
+                href="/commercial-laundry#film-media"
+                onClick={(e) => handleNav(e, '/commercial-laundry#film-media')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                film production companies
+              </a>
+              ,{' '}
+              <a
+                href="/commercial-laundry#hotels-hospitality"
+                onClick={(e) => handleNav(e, '/commercial-laundry#hotels-hospitality')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                hospitality businesses
+              </a>
+              ,{' '}
+              <a
+                href="/commercial-laundry#restaurants"
+                onClick={(e) => handleNav(e, '/commercial-laundry#restaurants')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                restaurants
+              </a>
+              , and{' '}
+              <a
+                href="/commercial-laundry#hospitals-healthcare"
+                onClick={(e) => handleNav(e, '/commercial-laundry#hospitals-healthcare')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                healthcare facilities
+              </a>
+              . Combining fabric expertise, in-house equipment, and{' '}
+              <a
+                href="/services"
+                onClick={(e) => handleNav(e, '/services')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                eight specialised services
+              </a>
+              , we serve as a reliable one-stop laundry destination.
             </p>
           </div>
 

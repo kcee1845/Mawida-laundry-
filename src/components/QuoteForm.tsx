@@ -49,11 +49,21 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
     if (!preselectedServiceSlug) return;
     const match = SERVICES.find((s) => s.id === preselectedServiceSlug);
     if (match) {
+      setSubmitted(null);
       setSelectedServices((prev) =>
         prev.includes(match.name) ? prev : [...prev, match.name]
       );
     }
   }, [preselectedServiceSlug]);
+
+  const clearFieldError = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const toggleService = (serviceName: string) => {
     setSelectedServices((prev) =>
@@ -118,6 +128,19 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      const idPrefix = mode === 'commercial' ? 'comm-quote' : 'gen-quote';
+      const firstInvalidId = nextErrors.companyName
+        ? `${idPrefix}-company`
+        : nextErrors.contactName
+          ? mode === 'commercial'
+            ? `${idPrefix}-contact`
+            : `${idPrefix}-name`
+          : nextErrors.phone
+            ? `${idPrefix}-phone`
+            : nextErrors.email
+              ? `${idPrefix}-email`
+              : `${idPrefix}-services-fieldset`;
+      document.getElementById(firstInvalidId)?.focus();
       return;
     }
 
@@ -196,9 +219,9 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-6 h-6 text-[#076F85] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h4 className="font-display text-xl font-bold text-[#172D3A]">
+            <h3 className="font-display text-xl font-bold text-[#172D3A]">
               Enquiry Saved — Reference {submitted.referenceId}
-            </h4>
+            </h3>
             <p className="text-sm text-[#4A5B66] mt-1">
               Your quote request has been recorded. For immediate turnaround confirmation or urgent
               drop-offs, you can send this summary straight to our WhatsApp desk or call us directly.
@@ -293,13 +316,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-company`}
                 type="text"
                 value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
+                onChange={(e) => {
+                  setCompanyName(e.target.value);
+                  clearFieldError('companyName');
+                }}
                 aria-invalid={Boolean(errors.companyName)}
                 aria-describedby={errors.companyName ? `${idPrefix}-company-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
               />
               {errors.companyName && (
-                <p id={`${idPrefix}-company-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-company-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.companyName}
                 </p>
               )}
@@ -316,13 +342,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-contact`}
                 type="text"
                 value={contactName}
-                onChange={(e) => setContactName(e.target.value)}
+                onChange={(e) => {
+                  setContactName(e.target.value);
+                  clearFieldError('contactName');
+                }}
                 aria-invalid={Boolean(errors.contactName)}
                 aria-describedby={errors.contactName ? `${idPrefix}-contact-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
               />
               {errors.contactName && (
-                <p id={`${idPrefix}-contact-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-contact-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.contactName}
                 </p>
               )}
@@ -341,13 +370,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-phone`}
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  clearFieldError('phone');
+                }}
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? `${idPrefix}-phone-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base tabular-nums"
               />
               {errors.phone && (
-                <p id={`${idPrefix}-phone-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-phone-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.phone}
                 </p>
               )}
@@ -364,13 +396,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-email`}
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? `${idPrefix}-email-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
               />
               {errors.email && (
-                <p id={`${idPrefix}-email-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-email-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.email}
                 </p>
               )}
@@ -476,13 +511,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-name`}
                 type="text"
                 value={contactName}
-                onChange={(e) => setContactName(e.target.value)}
+                onChange={(e) => {
+                  setContactName(e.target.value);
+                  clearFieldError('contactName');
+                }}
                 aria-invalid={Boolean(errors.contactName)}
                 aria-describedby={errors.contactName ? `${idPrefix}-name-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
               />
               {errors.contactName && (
-                <p id={`${idPrefix}-name-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-name-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.contactName}
                 </p>
               )}
@@ -499,13 +537,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-phone`}
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  clearFieldError('phone');
+                }}
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? `${idPrefix}-phone-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base tabular-nums"
               />
               {errors.phone && (
-                <p id={`${idPrefix}-phone-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-phone-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.phone}
                 </p>
               )}
@@ -524,13 +565,16 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
                 id={`${idPrefix}-email`}
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? `${idPrefix}-email-err` : undefined}
                 className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
               />
               {errors.email && (
-                <p id={`${idPrefix}-email-err`} className="mt-1.5 text-sm font-medium text-red-700">
+                <p id={`${idPrefix}-email-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
                   {errors.email}
                 </p>
               )}
@@ -559,7 +603,13 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
         </div>
       )}
 
-      <fieldset className="rounded-lg border border-[#D5DDE3] p-4 sm:p-5">
+      <fieldset
+        id={`${idPrefix}-services-fieldset`}
+        tabIndex={-1}
+        aria-invalid={Boolean(errors.services)}
+        aria-describedby={errors.services ? `${idPrefix}-services-err` : undefined}
+        className="rounded-lg border border-[#D5DDE3] p-4 sm:p-5 focus:outline-none"
+      >
         <legend className="px-2 text-sm font-semibold text-[#172D3A]">
           Select Your Required Services
         </legend>
@@ -587,7 +637,9 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
           })}
         </div>
         {errors.services && (
-          <p className="mt-2 text-sm font-medium text-red-700">{errors.services}</p>
+          <p id={`${idPrefix}-services-err`} role="alert" className="mt-2 text-sm font-medium text-red-700">
+            {errors.services}
+          </p>
         )}
       </fieldset>
 

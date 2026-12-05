@@ -12,18 +12,24 @@ import { BlendedHeroSlider } from '../components/BlendedHeroSlider';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { QuoteForm } from '../components/QuoteForm';
 import {
+  AREA_MICROSITES,
   BUSINESS,
   CONTACT_FAQS,
   GENERATED_IMAGES,
-  NEARBY_AREAS,
 } from '../data/mawidaData';
 
 interface ContactPageProps {
   preselectedServiceSlug?: string | null;
+  onNavigate: (path: string) => void;
 }
 
-export function ContactPage({ preselectedServiceSlug }: ContactPageProps) {
+export function ContactPage({ preselectedServiceSlug, onNavigate }: ContactPageProps) {
   const [copiedPhone, setCopiedPhone] = useState(false);
+
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
 
   const generalWaHref = `${BUSINESS.whatsappBaseUrl}?text=${encodeURIComponent(
     BUSINESS.generalPrefill
@@ -217,8 +223,59 @@ export function ContactPage({ preselectedServiceSlug }: ContactPageProps) {
             </p>
             <div className="bg-white rounded-xl border border-[#D5DDE3] p-5 space-y-3">
               <h3 className="font-display text-sm font-bold text-[#172D3A]">Nearby Areas</h3>
-              <p className="text-sm text-[#4A5B66] leading-relaxed">
-                {NEARBY_AREAS.join(' · ')}
+              <div className="flex flex-wrap gap-2">
+                {AREA_MICROSITES.map((area) => (
+                  <a
+                    key={area.slug}
+                    href={area.path}
+                    onClick={(e) => handleNav(e, area.path)}
+                    className="inline-flex items-center min-h-[34px] px-2.5 py-1 rounded-md border border-[#D5DDE3] bg-[#F4F6F8] text-xs font-semibold text-[#172D3A] hover:border-[#076F85] hover:text-[#076F85] transition-colors"
+                  >
+                    {area.name}
+                  </a>
+                ))}
+              </div>
+              <p className="text-xs text-[#4A5B66] leading-relaxed pt-2 border-t border-[#D5DDE3]">
+                Single-service pages:{' '}
+                <a
+                  href="/services/dry-cleaning"
+                  onClick={(e) => handleNav(e, '/services/dry-cleaning')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Dry Cleaning
+                </a>
+                {' · '}
+                <a
+                  href="/services/wash-and-iron"
+                  onClick={(e) => handleNav(e, '/services/wash-and-iron')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Wash &amp; Iron
+                </a>
+                {' · '}
+                <a
+                  href="/services/sneaker-cleaning"
+                  onClick={(e) => handleNav(e, '/services/sneaker-cleaning')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Sneaker Cleaning
+                </a>
+                {' · '}
+                <a
+                  href="/services/carpet-cleaning"
+                  onClick={(e) => handleNav(e, '/services/carpet-cleaning')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Carpet Cleaning
+                </a>
+                {' · '}
+                <a
+                  href="/commercial-laundry"
+                  onClick={(e) => handleNav(e, '/commercial-laundry')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Commercial Laundry
+                </a>
               </p>
               <a
                 href={BUSINESS.directionsUrl}

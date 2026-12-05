@@ -1,11 +1,16 @@
 import { BlendedHeroSlider } from '../components/BlendedHeroSlider';
-import { BUSINESS, GENERATED_IMAGES } from '../data/mawidaData';
+import { AUTHORITY_LINKS, BUSINESS, GENERATED_IMAGES } from '../data/mawidaData';
 
 interface LegalPageProps {
   onNavigate: (path: string) => void;
 }
 
 export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <div>
       <BlendedHeroSlider
@@ -63,16 +68,42 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
             </h2>
             <p className="text-[#4A5B66] leading-relaxed">
               You may request access to, correction of, or deletion of personal information we hold
-              about you by contacting our Ferndale store directly.
+              about you under the{' '}
+              <a
+                href={AUTHORITY_LINKS.popiaRegulator}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                Information Regulator of South Africa (POPIA)
+              </a>{' '}
+              by contacting our Ferndale store directly.
             </p>
           </div>
 
           <div className="space-y-2 pt-2 border-t border-[#D5DDE3]">
             <h2 className="font-display text-xl font-bold text-[#172D3A]">5. Contact Details</h2>
             <p className="text-[#4A5B66] leading-relaxed">
-              {BUSINESS.name}, {BUSINESS.address.fullDisplay}. Telephone:{' '}
+              {BUSINESS.name},{' '}
+              <a
+                href={BUSINESS.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.address.fullDisplay}
+              </a>
+              . Telephone:{' '}
               <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
                 {BUSINESS.phoneDisplay}
+              </a>
+              . Also review our{' '}
+              <a
+                href="/terms-and-conditions"
+                onClick={(e) => handleNav(e, '/terms-and-conditions')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                Terms &amp; Conditions
               </a>
               .
             </p>
@@ -84,6 +115,11 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
 }
 
 export function TermsPage({ onNavigate }: LegalPageProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <div>
       <BlendedHeroSlider
@@ -146,9 +182,34 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
           <div className="space-y-2 pt-2 border-t border-[#D5DDE3]">
             <h2 className="font-display text-xl font-bold text-[#172D3A]">5. Contact Details</h2>
             <p className="text-[#4A5B66] leading-relaxed">
-              {BUSINESS.name}, {BUSINESS.address.fullDisplay}. Telephone:{' '}
+              {BUSINESS.name},{' '}
+              <a
+                href={BUSINESS.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.address.fullDisplay}
+              </a>
+              . Telephone:{' '}
               <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
                 {BUSINESS.phoneDisplay}
+              </a>
+              . Review our{' '}
+              <a
+                href="/privacy-policy"
+                onClick={(e) => handleNav(e, '/privacy-policy')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                Privacy Policy
+              </a>{' '}
+              or explore our{' '}
+              <a
+                href="/commercial-laundry"
+                onClick={(e) => handleNav(e, '/commercial-laundry')}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                commercial laundry solutions
               </a>
               .
             </p>

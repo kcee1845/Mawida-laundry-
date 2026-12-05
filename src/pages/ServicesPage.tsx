@@ -99,16 +99,16 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                     </div>
                     {service.assessment && (
                       <div>
-                        <h4 className="font-display font-semibold text-[#172D3A]">
+                        <h3 className="font-display font-semibold text-[#172D3A]">
                           Service Assessment
-                        </h4>
+                        </h3>
                         <p className="text-[#4A5B66] mt-0.5">{service.assessment}</p>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#D5DDE3]">
+                <div className="mt-6 pt-5 border-t border-[#D5DDE3] flex flex-wrap items-center justify-between gap-3">
                   <a
                     href={`/contact?service=${service.id}#quote-form`}
                     onClick={(e) =>
@@ -118,6 +118,15 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                   >
                     <span>Request a {service.name} Quote</span>
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href={`/services/${service.id}`}
+                    onClick={(e) => handleNav(e, `/services/${service.id}`)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#076F85] hover:underline whitespace-nowrap"
+                  >
+                    <span>View {service.name} Page</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 </div>
               </article>
@@ -136,25 +145,57 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
             <article className="bg-[#F4F6F8] rounded-xl border border-[#D5DDE3] p-5">
               <h3 className="font-display font-bold text-[#172D3A]">Specialised Care</h3>
               <p className="mt-2 text-sm text-[#4A5B66]">
-                Appropriate cleaning approaches for different fabrics, leathers, and materials.
+                Appropriate cleaning approaches for different fabrics, leathers, and{' '}
+                <a
+                  href="/commercial-laundry"
+                  onClick={(e) => handleNav(e, '/commercial-laundry')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  commercial wardrobe materials
+                </a>
+                .
               </p>
             </article>
             <article className="bg-[#F4F6F8] rounded-xl border border-[#D5DDE3] p-5">
               <h3 className="font-display font-bold text-[#172D3A]">One Location</h3>
               <p className="mt-2 text-sm text-[#4A5B66]">
-                Eight professional laundry and specialised care services in one Ferndale store.
+                Eight professional laundry and specialised care services in one{' '}
+                <a
+                  href="/contact"
+                  onClick={(e) => handleNav(e, '/contact')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Ferndale store
+                </a>
+                .
               </p>
             </article>
             <article className="bg-[#F4F6F8] rounded-xl border border-[#D5DDE3] p-5">
               <h3 className="font-display font-bold text-[#172D3A]">Professional Service</h3>
               <p className="mt-2 text-sm text-[#4A5B66]">
-                Quality, attention to detail, and reliable customer service.
+                Quality, attention to detail, and reliable customer service.{' '}
+                <a
+                  href="/about-us"
+                  onClick={(e) => handleNav(e, '/about-us')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  Meet our team
+                </a>
+                .
               </p>
             </article>
             <article className="bg-[#F4F6F8] rounded-xl border border-[#D5DDE3] p-5">
               <h3 className="font-display font-bold text-[#172D3A]">Personalised Solutions</h3>
               <p className="mt-2 text-sm text-[#4A5B66]">
-                Garment assessments tailored to your individual care requirements.
+                Garment assessments tailored to your requirements—{' '}
+                <a
+                  href="/contact#quote-form"
+                  onClick={(e) => handleNav(e, '/contact#quote-form')}
+                  className="font-semibold text-[#076F85] hover:underline"
+                >
+                  request a quote online
+                </a>
+                .
               </p>
             </article>
           </div>

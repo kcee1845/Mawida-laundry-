@@ -48,6 +48,7 @@ export const BUSINESS = {
     'Hello Mawida Laundry, I would like to enquire about your laundry services. Please assist me with pricing and estimated turnaround times. Thank you.',
   commercialPrefill:
     'Hello Mawida Laundry, I am interested in your commercial laundry services for my business. Please assist me with a customised quotation and available service arrangements.',
+  socialImagePath: '/assets/aistudio/image_9338f310.png',
 } as const;
 
 export const ROUTES: Record<RoutePath, RouteMeta> = {
@@ -59,7 +60,7 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
       'Professional laundry and dry cleaning in Randburg. Wash and iron, tailoring, sneaker cleaning, carpet cleaning and commercial laundry. Call 078 981 0972.',
     ogTitle: 'Mawida Laundry — Your Premier Laundry Partner in Randburg',
     ogDescription:
-      'Life’s too busy for laundry. Leave it to Mawida. Discover professional laundry, dry cleaning and specialised fabric care at 163 Bram Fischer Drive, Ferndale, Randburg.',
+      'Life’s too busy for laundry. Leave it to Mawida for dry cleaning, everyday laundry and fabric care at 163 Bram Fischer Drive, Ferndale, Randburg.',
   },
   '/services': {
     path: '/services',
@@ -333,7 +334,13 @@ export interface ClientItem {
   logoSrc: string;
   cardClass: string;
   imgClass: string;
+  websiteUrl?: string;
 }
+
+export const AUTHORITY_LINKS = {
+  popiaRegulator: 'https://inforegulator.org.za/',
+  googleMapsFerndale: BUSINESS.directionsUrl,
+} as const;
 
 export const CLIENTS: ClientItem[] = [
   {
@@ -341,6 +348,7 @@ export const CLIENTS: ClientItem[] = [
     logoSrc: '/assets/aistudio/image_906646fd.png',
     cardClass: 'bg-[#F1F2F3] border-[#D5DDE3] hover:border-[#076F85]/60 p-0',
     imgClass: 'h-[195%] sm:h-[190%] w-auto max-w-none object-contain',
+    websiteUrl: 'https://mediafilmservice.com/',
   },
   {
     name: 'Universal Gear House',
@@ -354,24 +362,21 @@ export const CLIENTS: ClientItem[] = [
     logoSrc: '/assets/aistudio/image_c28f12d9.png',
     cardClass: 'bg-white border-[#D5DDE3] hover:border-[#076F85]/60 p-2.5',
     imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
+    websiteUrl: 'https://www.sunshineco.co.za/',
   },
   {
     name: 'LF Media Innovation Centre',
     logoSrc: '/assets/aistudio/image_ec43dd17.png',
     cardClass: 'bg-white border-[#D5DDE3] hover:border-[#076F85]/60 p-2.5',
     imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
-  },
-  {
-    name: 'Siphile Consulting Co.',
-    logoSrc: '/assets/aistudio/image_a0558b83.png',
-    cardClass: 'bg-white border-[#D5DDE3] hover:border-[#076F85]/60 p-2.5',
-    imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
+    websiteUrl: 'https://www.lf-media.co.za/',
   },
   {
     name: 'Kamel Kross',
     logoSrc: '/assets/aistudio/image_fc6446b8.png',
     cardClass: 'bg-white border-[#D5DDE3] hover:border-[#076F85]/60 p-2.5',
     imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
+    websiteUrl: 'https://kamelkross.com/',
   },
 ];
 
@@ -394,6 +399,311 @@ export const GENERATED_IMAGES = {
   commercialLinen: '/src/assets/images/commercial_hospitality_1795973260420.jpg',
   carpetCare: '/src/assets/images/carpet_rug_care_1795973260980.jpg',
 } as const;
+
+export function getServiceImage(serviceId: string): {
+  src: string;
+  alt: string;
+  caption: string;
+} {
+  if (serviceId === 'sneaker-cleaning' || serviceId === 'shoe-stretching') {
+    return {
+      src: GENERATED_IMAGES.sneakerCare,
+      alt: 'Restored leather and suede sneakers cared for at Mawida Laundry in Ferndale, Randburg',
+      caption: 'Sneaker Cleaning & Footwear Care',
+    };
+  }
+  if (serviceId === 'carpet-cleaning') {
+    return {
+      src: GENERATED_IMAGES.carpetCare,
+      alt: 'Freshly cleaned wool area rug prepared by Mawida Carpet Cleaning',
+      caption: 'Residential & Commercial Carpet Cleaning',
+    };
+  }
+  if (serviceId === 'wash-and-iron' || serviceId === 'wash-and-fold') {
+    return {
+      src: GENERATED_IMAGES.commercialLinen,
+      alt: 'Freshly washed, pressed, and folded garments and linens at Mawida Laundry',
+      caption: 'Fresh Wash, Press & Fold Solutions',
+    };
+  }
+  return {
+    src: GENERATED_IMAGES.garmentAtelier,
+    alt: 'Tailored suits, formal wear, and delicate garments at Mawida Dry Cleaners in Ferndale',
+    caption: 'Dry Cleaning, Tailoring & Garment Restoration',
+  };
+}
+
+export interface AreaMicrosite {
+  slug: string;
+  path: string;
+  name: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroDescription: string;
+  localContext: string;
+  dropOffNote: string;
+  featuredServiceIds: [string, string, string];
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export const AREA_MICROSITES: AreaMicrosite[] = [
+  {
+    slug: 'ferndale',
+    path: '/areas/ferndale',
+    name: 'Ferndale',
+    heroEyebrow: 'Your Neighbourhood Store · 163 Bram Fischer Drive',
+    heroTitle: 'Laundry & Dry Cleaners in Ferndale, Randburg',
+    heroDescription:
+      'Visit Mawida Laundry & Dry Cleaners right in Ferndale at 163 Bram Fischer Drive for everyday wash & fold, wash & iron, dry cleaning, tailoring, sneaker care, and carpet cleaning.',
+    localContext:
+      'Located directly on Bram Fischer Drive in the heart of Ferndale, our flagship store makes weekday drop-offs before work, Saturday errands, and regular household or studio laundry effortless.',
+    dropOffNote:
+      'Walk straight into our flagship store at 163 Bram Fischer Drive, Ferndale, Randburg during extended store hours Monday to Saturday and on public holidays.',
+    featuredServiceIds: ['dry-cleaning', 'wash-and-iron', 'sneaker-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners in Ferndale | Mawida Randburg',
+    seoDescription:
+      'Drop off dry cleaning, wash & iron, tailoring, sneakers and carpets at Mawida Laundry, 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.',
+  },
+  {
+    slug: 'randburg',
+    path: '/areas/randburg',
+    name: 'Randburg',
+    heroEyebrow: 'Serving Central & Greater Randburg · Ferndale Flagship',
+    heroTitle: 'Professional Laundry & Dry Cleaners in Randburg',
+    heroDescription:
+      'From Randburg CBD offices to residential complexes, Mawida provides eight specialised laundry, dry cleaning, garment repair, and commercial care services from 163 Bram Fischer Drive.',
+    localContext:
+      'Whether you manage a Randburg business or need dependable weekly wash and iron for business shirts, trousers, and family clothing, our Ferndale hub keeps every garment crisp and ready to wear.',
+    dropOffNote:
+      'Conveniently accessible off Republic Road and Bram Fischer Drive for central Randburg residents, offices, and hospitality venues.',
+    featuredServiceIds: ['wash-and-iron', 'dry-cleaning', 'wash-and-fold'],
+    seoTitle: 'Laundry & Dry Cleaners in Randburg | Mawida Store',
+    seoDescription:
+      'Trusted dry cleaning, wash & fold, alterations, sneaker care and commercial laundry serving Randburg from 163 Bram Fischer Drive. Call 078 981 0972.',
+  },
+  {
+    slug: 'blairgowrie',
+    path: '/areas/blairgowrie',
+    name: 'Blairgowrie',
+    heroEyebrow: 'Minutes from Blairgowrie · 163 Bram Fischer Drive, Ferndale',
+    heroTitle: 'Laundry, Dry Cleaning & Garment Care Near Blairgowrie',
+    heroDescription:
+      'Blairgowrie households and local studios rely on nearby Mawida Laundry & Dry Cleaners on Bram Fischer Drive for delicate dry cleaning, wash & fold bags, sneaker restoration, and tailoring.',
+    localContext:
+      'Just across Republic Road from Blairgowrie, Mawida offers a complete single-stop fabric care destination—saving you multiple trips for dry cleaning, alterations, shoe stretching, and area rug refreshes.',
+    dropOffNote:
+      'Quick access straight up Bram Fischer Drive from Blairgowrie and Conrad Drive directly to our main store at 163 Bram Fischer Drive, Ferndale.',
+    featuredServiceIds: ['wash-and-fold', 'tailoring', 'dry-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners Near Blairgowrie | Mawida Randburg',
+    seoDescription:
+      'Serving Blairgowrie with dry cleaning, wash & fold, tailoring, sneaker cleaning and carpet care at 163 Bram Fischer Drive, Ferndale. Call 078 981 0972.',
+  },
+  {
+    slug: 'bordeaux',
+    path: '/areas/bordeaux',
+    name: 'Bordeaux',
+    heroEyebrow: 'Adjacent to Bordeaux · 163 Bram Fischer Drive, Ferndale',
+    heroTitle: 'Laundry & Dry Cleaning Services Near Bordeaux, Randburg',
+    heroDescription:
+      'Neighbours in Bordeaux enjoy convenient access to Mawida Laundry & Dry Cleaners on Bram Fischer Drive for weekly laundry loads, corporate attire dry cleaning, clothing dyeing, and carpet care.',
+    localContext:
+      'Positioned directly alongside Bordeaux near Jan Smuts Avenue and Republic Road, our Ferndale team helps busy Bordeaux professionals and families reclaim their weekends.',
+    dropOffNote:
+      'Seamless drop-off via Republic Road or Garden Road directly to our main store at 163 Bram Fischer Drive, Ferndale, Randburg.',
+    featuredServiceIds: ['wash-and-iron', 'dry-cleaning', 'carpet-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners Near Bordeaux | Mawida Randburg',
+    seoDescription:
+      'Convenient dry cleaning, wash & iron, clothing dyeing and carpet cleaning near Bordeaux at 163 Bram Fischer Drive, Ferndale. Call 078 981 0972.',
+  },
+  {
+    slug: 'robindale',
+    path: '/areas/robindale',
+    name: 'Robindale',
+    heroEyebrow: 'Serving Robindale Families · Ferndale Flagship Store',
+    heroTitle: 'Dry Cleaning, Wash & Fold & Alterations Near Robindale',
+    heroDescription:
+      'Robindale families and professionals visit Mawida Laundry & Dry Cleaners in neighbouring Ferndale for neatly pressed school and office wear, tailoring adjustments, and specialist carpet cleaning.',
+    localContext:
+      'Located right along the Robindale–Ferndale corridor near Malibongwe Drive and Bram Fischer Drive, our experienced staff assess each garment carefully before cleaning or alteration.',
+    dropOffNote:
+      'Easy cross-suburb drop-off via Gondola Avenue or Bram Fischer Drive straight to our flagship store at 163 Bram Fischer Drive, Ferndale.',
+    featuredServiceIds: ['wash-and-fold', 'tailoring', 'carpet-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners Near Robindale | Mawida Randburg',
+    seoDescription:
+      'Professional wash & fold, dry cleaning, alterations and rug care serving Robindale from 163 Bram Fischer Drive, Ferndale. Call 078 981 0972.',
+  },
+  {
+    slug: 'linden',
+    path: '/areas/linden',
+    name: 'Linden',
+    heroEyebrow: 'Serving Linden & Surrounds · Ferndale Flagship Store',
+    heroTitle: 'Specialised Dry Cleaning, Sneakers & Rug Care Near Linden',
+    heroDescription:
+      'From Linden boutiques and studios to heritage family homes, Mawida delivers attentive dry cleaning, clothing dyeing, leather sneaker cleaning, and shoe stretching from 163 Bram Fischer Drive.',
+    localContext:
+      'Linden residents who care about garment longevity value Mawida’s careful label inspection, fabric-safe colour restoration, tailoring, and specialised footwear care.',
+    dropOffNote:
+      'Straightforward route via Bram Fischer Drive or 1st Avenue / Republic Road to our Ferndale store at 163 Bram Fischer Drive, Randburg.',
+    featuredServiceIds: ['clothing-dyeing', 'sneaker-cleaning', 'dry-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners Near Linden | Mawida Randburg',
+    seoDescription:
+      'Dry cleaning, clothing dyeing, tailoring and sneaker cleaning serving Linden from 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.',
+  },
+  {
+    slug: 'cresta',
+    path: '/areas/cresta',
+    name: 'Cresta',
+    heroEyebrow: 'Serving Cresta & Surrounds · 163 Bram Fischer Drive',
+    heroTitle: 'Complete Laundry & Carpet Care Services Near Cresta',
+    heroDescription:
+      'Combining weekly wash & fold with formal dry cleaning, shoe stretching, and area rug refreshes, Mawida serves Cresta households and offices from our Ferndale store.',
+    localContext:
+      'Cresta commuters and families rely on Mawida’s eight in-house services under one roof so suits, winter coats, everyday trainers, and residential carpets receive consistent care.',
+    dropOffNote:
+      'Accessible along Beyers Naudé Drive and Republic Road directly to 163 Bram Fischer Drive, Ferndale, Randburg.',
+    featuredServiceIds: ['carpet-cleaning', 'wash-and-fold', 'shoe-stretching'],
+    seoTitle: 'Laundry & Dry Cleaners Near Cresta | Mawida Randburg',
+    seoDescription:
+      'Wash & fold, dry cleaning, carpet cleaning and shoe stretching near Cresta at 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.',
+  },
+  {
+    slug: 'northcliff',
+    path: '/areas/northcliff',
+    name: 'Northcliff',
+    heroEyebrow: 'Serving Northcliff Homes & Professionals · Ferndale Store',
+    heroTitle: 'Dry Cleaning, Garment Alterations & Rug Care Near Northcliff',
+    heroDescription:
+      'Northcliff residents trust Mawida Laundry & Dry Cleaners for structured suits, evening dresses, residential area rugs, and careful tailoring at our Ferndale flagship.',
+    localContext:
+      'With in-house equipment and experienced fabric specialists, Mawida handles delicate silks, wool coats, faded garments needing colour restoration, and large residential rugs with individual assessment.',
+    dropOffNote:
+      'Convenient connection via Judges Avenue or Republic Road to our main store at 163 Bram Fischer Drive, Ferndale, Randburg.',
+    featuredServiceIds: ['dry-cleaning', 'carpet-cleaning', 'tailoring'],
+    seoTitle: 'Laundry & Dry Cleaners Near Northcliff | Mawida Randburg',
+    seoDescription:
+      'Trusted dry cleaning, rug cleaning and tailoring serving Northcliff from 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.',
+  },
+  {
+    slug: 'bryanston',
+    path: '/areas/bryanston',
+    name: 'Bryanston',
+    heroEyebrow: 'Serving Bryanston Homes & Offices · Ferndale Flagship Store',
+    heroTitle: 'Executive Wash & Iron, Dry Cleaning & Commercial Care Near Bryanston',
+    heroDescription:
+      'Bryanston executives, households, and corporate teams rely on Mawida Laundry & Dry Cleaners at 163 Bram Fischer Drive for crisp business shirts, formal wear, sneaker cleaning, and bespoke commercial laundry.',
+    localContext:
+      'From executive wardrobes and fine linens to nearby corporate offices and hospitality venues, Mawida delivers dependable turnaround built around Bryanston workweeks.',
+    dropOffNote:
+      'Direct access via William Nicol Drive (Winnie Mandela Drive) and Bram Fischer Drive straight to 163 Bram Fischer Drive, Ferndale, Randburg.',
+    featuredServiceIds: ['wash-and-iron', 'dry-cleaning', 'sneaker-cleaning'],
+    seoTitle: 'Laundry & Dry Cleaners Near Bryanston | Mawida Randburg',
+    seoDescription:
+      'Executive dry cleaning, wash & iron, sneaker care and commercial laundry near Bryanston at 163 Bram Fischer Drive, Ferndale. Call 078 981 0972.',
+  },
+  {
+    slug: 'sandton',
+    path: '/areas/sandton',
+    name: 'Sandton',
+    heroEyebrow: 'Serving Sandton Corporates & Studios · Ferndale Flagship Store',
+    heroTitle: 'Commercial Laundry & Dry Cleaning Services Near Sandton',
+    heroDescription:
+      'Sandton professionals, production companies, hotels, and restaurants partner with Mawida Laundry & Dry Cleaners at 163 Bram Fischer Drive for tailored commercial laundry, executive dry cleaning, and specialist wardrobe care.',
+    localContext:
+      'Trusted by leading Johannesburg media studios and corporate teams, Mawida bridges residential luxury garment care with reliable recurring commercial schedules for Sandton hospitality, events, and offices.',
+    dropOffNote:
+      'Connected directly to our Ferndale facility at 163 Bram Fischer Drive via Republic Road and Winnie Mandela Drive / Jan Smuts Avenue.',
+    featuredServiceIds: ['dry-cleaning', 'wash-and-iron', 'tailoring'],
+    seoTitle: 'Laundry & Dry Cleaners Near Sandton | Mawida Johannesburg',
+    seoDescription:
+      'Commercial laundry, corporate dry cleaning and wardrobe care serving Sandton from 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.',
+  },
+];
+
+export type ResolvedRoute =
+  | { kind: 'static'; meta: RouteMeta; pathname: RoutePath }
+  | { kind: 'service'; meta: RouteMeta; pathname: string; service: ServiceItem }
+  | { kind: 'area'; meta: RouteMeta; pathname: string; area: AreaMicrosite };
+
+export function getAllSitemapRoutes(): Array<{
+  path: string;
+  priority: string;
+  changefreq: 'weekly' | 'yearly';
+}> {
+  return [
+    { path: '/', priority: '1.0', changefreq: 'weekly' },
+    { path: '/services', priority: '0.9', changefreq: 'weekly' },
+    { path: '/commercial-laundry', priority: '0.9', changefreq: 'weekly' },
+    { path: '/contact', priority: '0.8', changefreq: 'weekly' },
+    { path: '/about-us', priority: '0.7', changefreq: 'weekly' },
+    ...SERVICES.map((service) => ({
+      path: `/services/${service.id}`,
+      priority: '0.85',
+      changefreq: 'weekly' as const,
+    })),
+    ...AREA_MICROSITES.map((area) => ({
+      path: area.path,
+      priority: '0.8',
+      changefreq: 'weekly' as const,
+    })),
+    { path: '/privacy-policy', priority: '0.3', changefreq: 'yearly' },
+    { path: '/terms-and-conditions', priority: '0.3', changefreq: 'yearly' },
+  ];
+}
+
+export function resolveAnyRoute(rawPath: string): ResolvedRoute {
+  const cleaned = rawPath.replace(/\/+$/, '') || '/';
+
+  if (Object.hasOwn(ROUTES, cleaned)) {
+    const pathname = cleaned as RoutePath;
+    return { kind: 'static', meta: ROUTES[pathname], pathname };
+  }
+
+  if (cleaned.startsWith('/services/')) {
+    const slug = cleaned.slice('/services/'.length);
+    const service = SERVICES.find((s) => s.id === slug);
+    if (service) {
+      const path = `/services/${service.id}`;
+      const title = `${service.serviceHeading} | Mawida Laundry`;
+      const description = `${service.homeSummary} Assessed and cared for at 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972.`;
+      return {
+        kind: 'service',
+        pathname: path,
+        service,
+        meta: {
+          path: '/services',
+          label: service.name,
+          title: title.length > 60 ? `${service.name} Randburg | Mawida Laundry` : title,
+          description: description.slice(0, 160),
+          ogTitle: `${service.serviceHeading} | Mawida Laundry & Dry Cleaners`,
+          ogDescription: description.slice(0, 160),
+        },
+      };
+    }
+  }
+
+  if (cleaned.startsWith('/areas/')) {
+    const slug = cleaned.slice('/areas/'.length);
+    const area = AREA_MICROSITES.find((a) => a.slug === slug);
+    if (area) {
+      return {
+        kind: 'area',
+        pathname: area.path,
+        area,
+        meta: {
+          path: '/',
+          label: area.name,
+          title: area.seoTitle,
+          description: area.seoDescription,
+          ogTitle: area.seoTitle,
+          ogDescription: area.seoDescription,
+        },
+      };
+    }
+  }
+
+  return { kind: 'static', meta: ROUTES['/'], pathname: '/' };
+}
 
 export interface FaqEntry {
   q: string;
