@@ -3,10 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
-import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
 import {
-  BUSINESS,
   getAllSitemapRoutes,
   resolveAnyRoute,
   type ResolvedRoute,
@@ -17,89 +15,16 @@ import {
   getSocialImageUrl,
 } from './src/data/seoSchema.ts';
 
-const GENERAL_EMAIL = process.env.GENERAL_EMAIL || BUSINESS.emails.general;
-const QUOTATIONS_EMAIL = process.env.QUOTATIONS_EMAIL || BUSINESS.emails.quotations;
+import {
+  dispatchEnquiryEmail,
+  enquiryReceipt,
+  parseEnquiry,
+  type StoredEnquiry,
+} from './server/enquiries.ts';
 
 const PORT = 3000;
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const ENQUIRIES_FILE = path.resolve(DATA_DIR, 'enquiries.json');
-
-const ALLOWED_SERVICES = new Set([
-  'Dry Cleaning',
-  'Wash & Iron',
-  'Wash & Fold',
-  'Tailoring & Alterations',
-  'Clothing Dyeing',
-  'Sneaker Cleaning',
-  'Carpet Cleaning',
-  'Shoe Stretching',
-  'Commercial Laundry',
-]);
-
-const ALLOWED_INDUSTRIES = new Set([
-  'Film & Media Production',
-  'Hotels & Hospitality',
-  'Restaurants',
-  'Hospitals & Healthcare',
-  'Other Businesses',
-]);
-
-const ALLOWED_FREQUENCIES = new Set([
-  'Daily',
-  'Weekly',
-  'Fortnightly',
-  'Monthly',
-  'Once-off',
-  'Custom arrangement',
-]);
-
-export interface StoredEnquiry {
-  id: string;
-  mode: 'general' | 'commercial';
-  inquiryType: 'quote' | 'inquiry';
-  routedTo: string;
-  contactName: string;
-  companyName?: string;
-  phone: string;
-  email?: string;
-  customerType?: 'Individual' | 'Business';
-  industry?: string;
-  estimatedVolume?: string;
-  preferredTurnaround?: string;
-  frequency?: string;
-  services: string[];
-  notes?: string;
-  emailDispatched?: boolean;
-  createdAt: string;
-}
-
-function cleanText(val: unknown, maxLen: number): string {
-  if (typeof val !== 'string') return '';
-  return val.trim().replace(/\s+/g, ' ').slice(0, maxLen);
-}
-
-function cleanMultilineText(val: unknown, maxLen: number): string {
-  if (typeof val !== 'string') return '';
-  return val.trim().slice(0, maxLen);
-}
-
-function isValidPhone(phone: string): boolean {
-  const digits = phone.replace(/\D/g, '');
-  return digits.length >= 9 && digits.length <= 15 && /^[+\d\s()-]+$/.test(phone);
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 160;
-}
-
-function generateReferenceId(): string {
-  const now = new Date();
-  const datePart = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(
-    now.getUTCDate()
-  ).padStart(2, '0')}`;
-  const randomPart = crypto.randomBytes(2).toString('hex').toUpperCase();
-  return `MWD-${datePart}-${randomPart}`;
-}
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -168,64 +93,6 @@ function isRateLimited(clientKey: string): boolean {
   return false;
 }
 
-async function dispatchEnquiryEmail(record: StoredEnquiry): Promise<boolean> {
-  const host = process.env.SMTP_HOST?.trim();
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
-  if (!host || !user || !pass) {
-    return false;
-  }
-
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-  const fromAddress = (process.env.SMTP_FROM || user).replace(/[\r\n]/g, '');
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port: Number.isFinite(port) ? port : 587,
-    secure,
-    auth: { user, pass },
-  });
-
-  const safeSubjectType =
-    record.inquiryType === 'inquiry'
-      ? 'General Inquiry'
-      : record.mode === 'commercial'
-        ? 'Commercial Quote Request'
-        : 'Laundry Quote Request';
-
-  const safeContact = record.contactName.replace(/[\r\n]/g, ' ');
-  const lines = [
-    `Reference: ${record.id}`,
-    `Category: ${safeSubjectType}`,
-    `Routed To: ${record.routedTo}`,
-    ...(record.companyName ? [`Company: ${record.companyName}`] : []),
-    `Contact: ${record.contactName}`,
-    `Telephone: ${record.phone}`,
-    ...(record.email ? [`Customer Email: ${record.email}`] : []),
-    ...(record.customerType ? [`Customer Type: ${record.customerType}`] : []),
-    ...(record.industry ? [`Industry: ${record.industry}`] : []),
-    ...(record.frequency ? [`Frequency: ${record.frequency}`] : []),
-    ...(record.estimatedVolume ? [`Estimated Volume: ${record.estimatedVolume}`] : []),
-    ...(record.preferredTurnaround
-      ? [`Preferred Turnaround: ${record.preferredTurnaround}`]
-      : []),
-    ...(record.services.length > 0 ? [`Services: ${record.services.join(', ')}`] : []),
-    ...(record.notes ? [`Notes:\n${record.notes}`] : []),
-    `Submitted At: ${record.createdAt}`,
-  ];
-
-  await transporter.sendMail({
-    from: `"Mawida Website" <${fromAddress}>`,
-    to: record.routedTo,
-    ...(record.email ? { replyTo: record.email.replace(/[\r\n]/g, '') } : {}),
-    subject: `[${record.id}] ${safeSubjectType} — ${safeContact}`,
-    text: lines.join('\n'),
-  });
-
-  return true;
-}
-
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
@@ -262,135 +129,21 @@ async function startServer() {
         return;
       }
 
-      const body = req.body;
-      if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        res.status(400).json({ error: 'Invalid enquiry payload.' });
+      const parsed = parseEnquiry(req.body);
+      if ('error' in parsed) {
+        res.status(400).json(parsed);
         return;
       }
 
-      const mode = body.mode === 'commercial' ? 'commercial' : body.mode === 'general' ? 'general' : null;
-      if (!mode) {
-        res.status(400).json({ error: 'Enquiry mode must be general or commercial.' });
-        return;
-      }
-
-      const inquiryType: 'quote' | 'inquiry' =
-        mode === 'general' && body.inquiryType === 'inquiry' ? 'inquiry' : 'quote';
-      const routedTo = inquiryType === 'inquiry' ? GENERAL_EMAIL : QUOTATIONS_EMAIL;
-
-      const contactName = cleanText(body.contactName, 120);
-      const companyName = cleanText(body.companyName, 140);
-      const phone = cleanText(body.phone, 40);
-      const email = cleanText(body.email, 160);
-      const notes = cleanMultilineText(body.notes, 1500);
-
-      const fieldErrors: Record<string, string> = {};
-
-      if (mode === 'commercial' && !companyName) {
-        fieldErrors.companyName = 'Company name is required.';
-      }
-      if (!contactName) {
-        fieldErrors.contactName =
-          mode === 'commercial' ? 'Contact person is required.' : 'Full name is required.';
-      }
-      if (!phone || !isValidPhone(phone)) {
-        fieldErrors.phone = 'Please enter a valid contact telephone number.';
-      }
-      if (email && !isValidEmail(email)) {
-        fieldErrors.email = 'Please enter a valid email address.';
-      }
-
-      const rawServices: unknown[] = Array.isArray(body.services) ? body.services : [];
-      const services: string[] = Array.from(
-        new Set<string>(
-          rawServices
-            .filter((s: unknown): s is string => typeof s === 'string')
-            .map((s) => s.trim())
-            .filter((s) => ALLOWED_SERVICES.has(s))
-        )
-      );
-
-      if (inquiryType === 'quote' && services.length === 0) {
-        fieldErrors.services = 'Please select at least one service.';
-      }
-      if (inquiryType === 'inquiry' && services.length === 0 && !notes) {
-        fieldErrors.notes = 'Please enter your inquiry message or select a service.';
-      }
-
-      if (Object.keys(fieldErrors).length > 0) {
-        res.status(400).json({
-          error: 'Please check the highlighted fields.',
-          fieldErrors,
-        });
-        return;
-      }
-
-      const customerType =
-        body.customerType === 'Business'
-          ? 'Business'
-          : body.customerType === 'Individual'
-            ? 'Individual'
-            : undefined;
-
-      const industryInput = cleanText(body.industry, 80);
-      const industry =
-        mode === 'commercial' && ALLOWED_INDUSTRIES.has(industryInput)
-          ? industryInput
-          : undefined;
-
-      const frequencyInput = cleanText(body.frequency, 60);
-      const frequency =
-        mode === 'commercial' && ALLOWED_FREQUENCIES.has(frequencyInput)
-          ? frequencyInput
-          : undefined;
-
-      const estimatedVolume =
-        mode === 'commercial' ? cleanText(body.estimatedVolume, 160) || undefined : undefined;
-      const preferredTurnaround =
-        mode === 'commercial'
-          ? cleanText(body.preferredTurnaround, 120) || undefined
-          : undefined;
-
-      const record: StoredEnquiry = {
-        id: generateReferenceId(),
-        mode,
-        inquiryType,
-        routedTo,
-        contactName,
-        ...(companyName ? { companyName } : {}),
-        phone,
-        ...(email ? { email } : {}),
-        ...(mode === 'general' && customerType ? { customerType } : {}),
-        ...(industry ? { industry } : {}),
-        ...(estimatedVolume ? { estimatedVolume } : {}),
-        ...(preferredTurnaround ? { preferredTurnaround } : {}),
-        ...(frequency ? { frequency } : {}),
-        services,
-        ...(notes ? { notes } : {}),
-        createdAt: new Date().toISOString(),
-      };
-
-      let emailDispatched = false;
+      const { record } = parsed;
       try {
-        emailDispatched = await dispatchEnquiryEmail(record);
+        record.emailDispatched = await dispatchEnquiryEmail(record);
       } catch (mailErr) {
         console.error('SMTP delivery error (record still saved):', mailErr);
       }
-      if (emailDispatched) {
-        record.emailDispatched = true;
-      }
 
       await appendEnquiry(record);
-
-      res.status(201).json({
-        ok: true,
-        referenceId: record.id,
-        createdAt: record.createdAt,
-        services: record.services,
-        inquiryType: record.inquiryType,
-        routedTo: record.routedTo,
-        emailDispatched,
-      });
+      res.status(201).json(enquiryReceipt(record));
     } catch (error) {
       console.error('Failed to save enquiry:', error);
       res.status(500).json({
