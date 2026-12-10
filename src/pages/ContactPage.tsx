@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   Copy,
+  Mail,
   MapPin,
   MessageCircle,
   Phone,
@@ -117,7 +118,7 @@ export function ContactPage({ preselectedServiceSlug, onNavigate }: ContactPageP
       {/* Contact Cards + Operating Hours */}
       <section className="py-12 lg:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <article className="bg-white rounded-xl border border-[#D5DDE3] p-6 space-y-3">
               <div className="flex items-center gap-2.5 text-[#076F85]">
                 <Phone className="w-5 h-5" aria-hidden="true" />
@@ -152,6 +153,37 @@ export function ContactPage({ preselectedServiceSlug, onNavigate }: ContactPageP
               >
                 WhatsApp {BUSINESS.phoneDisplay} →
               </a>
+            </article>
+
+            <article className="bg-white rounded-xl border border-[#D5DDE3] p-6 space-y-3">
+              <div className="flex items-center gap-2.5 text-[#076F85]">
+                <Mail className="w-5 h-5" aria-hidden="true" />
+                <h2 className="font-display text-lg font-bold text-[#172D3A]">Email Our Desk</h2>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5B66]">
+                    General Inquiries
+                  </p>
+                  <a
+                    href={BUSINESS.emails.generalHref}
+                    className="inline-flex items-center min-h-[36px] font-bold text-[#076F85] hover:underline break-all"
+                  >
+                    {BUSINESS.emails.general}
+                  </a>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5B66]">
+                    All Things Quotes
+                  </p>
+                  <a
+                    href={BUSINESS.emails.quotationsHref}
+                    className="inline-flex items-center min-h-[36px] font-bold text-[#076F85] hover:underline break-all"
+                  >
+                    {BUSINESS.emails.quotations}
+                  </a>
+                </div>
+              </div>
             </article>
 
             <article className="bg-white rounded-xl border border-[#D5DDE3] p-6 space-y-3">
@@ -199,11 +231,24 @@ export function ContactPage({ preselectedServiceSlug, onNavigate }: ContactPageP
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-8">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A]">
-              Request a Laundry Quote
+              Request a Quote or Send a General Inquiry
             </h2>
             <p className="mt-2 text-[#4A5B66]">
-              Tell us what services you require. Your enquiry is saved directly to our system with
-              an instant reference number and WhatsApp follow-up option.
+              Quote requests route to{' '}
+              <a
+                href={BUSINESS.emails.quotationsHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.quotations}
+              </a>
+              , and general inquiries route to{' '}
+              <a
+                href={BUSINESS.emails.generalHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.general}
+              </a>
+              .
             </p>
           </div>
           <QuoteForm mode="general" preselectedServiceSlug={preselectedServiceSlug} />

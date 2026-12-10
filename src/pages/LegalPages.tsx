@@ -97,6 +97,20 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
               <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
                 {BUSINESS.phoneDisplay}
               </a>
+              . General Inquiries:{' '}
+              <a
+                href={BUSINESS.emails.generalHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.general}
+              </a>
+              . Quotations:{' '}
+              <a
+                href={BUSINESS.emails.quotationsHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.quotations}
+              </a>
               . Also review our{' '}
               <a
                 href="/terms-and-conditions"
@@ -194,6 +208,20 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
               . Telephone:{' '}
               <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
                 {BUSINESS.phoneDisplay}
+              </a>
+              . General Inquiries:{' '}
+              <a
+                href={BUSINESS.emails.generalHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.general}
+              </a>
+              . Quotations:{' '}
+              <a
+                href={BUSINESS.emails.quotationsHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.quotations}
               </a>
               . Review our{' '}
               <a

@@ -25,6 +25,12 @@ export const BUSINESS = {
   phoneE164: '+27789810972',
   phoneHref: 'tel:+27789810972',
   whatsappBaseUrl: 'https://wa.me/27789810972',
+  emails: {
+    general: 'info@mawidadrycleaners.co.za',
+    quotations: 'quotations@mawidadrycleaners.co.za',
+    generalHref: 'mailto:info@mawidadrycleaners.co.za',
+    quotationsHref: 'mailto:quotations@mawidadrycleaners.co.za',
+  },
   address: {
     streetAddress: '163 Bram Fischer Drive',
     addressLocality: 'Ferndale, Randburg',

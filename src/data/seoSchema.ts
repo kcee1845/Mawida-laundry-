@@ -69,6 +69,23 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
     hasMap: BUSINESS.directionsUrl,
     sameAs: [BUSINESS.directionsUrl],
     telephone: BUSINESS.phoneE164,
+    email: BUSINESS.emails.general,
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        telephone: BUSINESS.phoneE164,
+        email: BUSINESS.emails.general,
+        availableLanguage: ['English'],
+      },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        telephone: BUSINESS.phoneE164,
+        email: BUSINESS.emails.quotations,
+        availableLanguage: ['English'],
+      },
+    ],
     image: socialImageUrl,
     logo: logoUrl,
     knowsAbout: [

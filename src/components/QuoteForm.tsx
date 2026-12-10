@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, CheckCircle2, Copy, MessageCircle, Phone } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Mail, MessageCircle, Phone } from 'lucide-react';
 import { BUSINESS, INDUSTRIES, SERVICES } from '../data/mawidaData';
 
 interface QuoteFormProps {
@@ -22,9 +22,12 @@ interface SubmissionSuccess {
   referenceId: string;
   createdAt: string;
   summaryText: string;
+  routedTo: string;
+  inquiryType: 'quote' | 'inquiry';
 }
 
 export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
+  const [inquiryType, setInquiryType] = useState<'quote' | 'inquiry'>('quote');
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
   const [phone, setPhone] = useState('');
@@ -50,6 +53,7 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
     const match = SERVICES.find((s) => s.id === preselectedServiceSlug);
     if (match) {
       setSubmitted(null);
+      setInquiryType('quote');
       setSelectedServices((prev) =>
         prev.includes(match.name) ? prev : [...prev, match.name]
       );
@@ -122,8 +126,14 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
     }
-    if (selectedServices.length === 0) {
+    const effectiveInquiryType: 'quote' | 'inquiry' =
+      mode === 'commercial' ? 'quote' : inquiryType;
+
+    if (effectiveInquiryType === 'quote' && selectedServices.length === 0) {
       nextErrors.services = 'Please select at least one service.';
+    }
+    if (effectiveInquiryType === 'inquiry' && selectedServices.length === 0 && !notes.trim()) {
+      nextErrors.notes = 'Please enter your inquiry message or select a service.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -139,7 +149,9 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
             ? `${idPrefix}-phone`
             : nextErrors.email
               ? `${idPrefix}-email`
-              : `${idPrefix}-services-fieldset`;
+              : nextErrors.services
+                ? `${idPrefix}-services-fieldset`
+                : `${idPrefix}-notes`;
       document.getElementById(firstInvalidId)?.focus();
       return;
     }
@@ -153,6 +165,7 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode,
+          inquiryType: effectiveInquiryType,
           companyName: mode === 'commercial' ? companyName.trim() : undefined,
           contactName: contactName.trim(),
           phone: phone.trim(),
@@ -180,14 +193,26 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
       }
 
       const referenceId = String(result.referenceId);
+      const routedTo = String(
+        result.routedTo ||
+          (effectiveInquiryType === 'inquiry'
+            ? BUSINESS.emails.general
+            : BUSINESS.emails.quotations)
+      );
       setSubmitted({
         referenceId,
         createdAt: String(result.createdAt),
         summaryText: buildSummaryText(referenceId),
+        routedTo,
+        inquiryType: effectiveInquiryType,
       });
     } catch {
       setServerError(
-        `We could not reach the server right now. Please call ${BUSINESS.phoneDisplay} or send your message via WhatsApp.`
+        `We could not reach the server right now. Please call ${BUSINESS.phoneDisplay} or email ${
+          effectiveInquiryType === 'inquiry'
+            ? BUSINESS.emails.general
+            : BUSINESS.emails.quotations
+        }.`
       );
     } finally {
       setSubmitting(false);
@@ -207,8 +232,17 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
 
   if (submitted) {
     const whatsappHref = `${BUSINESS.whatsappBaseUrl}?text=${encodeURIComponent(
-      `Hello Mawida Laundry, here is my quote enquiry:\n\n${submitted.summaryText}`
+      `Hello Mawida Laundry, here is my ${
+        submitted.inquiryType === 'inquiry' ? 'general inquiry' : 'quote enquiry'
+      }:\n\n${submitted.summaryText}`
     )}`;
+    const mailSubject = encodeURIComponent(
+      `${
+        submitted.inquiryType === 'inquiry' ? 'General Inquiry' : 'Quote Request'
+      } — ${submitted.referenceId}`
+    );
+    const mailBody = encodeURIComponent(submitted.summaryText);
+    const mailtoHref = `mailto:${submitted.routedTo}?subject=${mailSubject}&body=${mailBody}`;
 
     return (
       <div
@@ -220,11 +254,19 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
           <CheckCircle2 className="w-6 h-6 text-[#076F85] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <h3 className="font-display text-xl font-bold text-[#172D3A]">
-              Enquiry Saved — Reference {submitted.referenceId}
+              {submitted.inquiryType === 'inquiry' ? 'Inquiry Saved' : 'Quote Request Saved'} —
+              Reference {submitted.referenceId}
             </h3>
             <p className="text-sm text-[#4A5B66] mt-1">
-              Your quote request has been recorded. For immediate turnaround confirmation or urgent
-              drop-offs, you can send this summary straight to our WhatsApp desk or call us directly.
+              Recorded and routed for{' '}
+              <a
+                href={`mailto:${submitted.routedTo}`}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {submitted.routedTo}
+              </a>
+              . You can also send this summary directly via Email, WhatsApp, or call us for urgent
+              turnarounds.
             </p>
           </div>
         </div>
@@ -235,10 +277,18 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
 
         <div className="flex flex-wrap items-center gap-3">
           <a
+            href={mailtoHref}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#076F85] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#055B6D] transition-colors"
+          >
+            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Email {submitted.routedTo}</span>
+          </a>
+
+          <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#076F85] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#055B6D] transition-colors"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#076F85] text-[#076F85] bg-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#F4F6F8] transition-colors"
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Send via WhatsApp</span>
@@ -246,7 +296,7 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
 
           <a
             href={BUSINESS.phoneHref}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#076F85] text-[#076F85] bg-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#F4F6F8] transition-colors"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D5DDE3] text-[#172D3A] bg-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#F4F6F8] transition-colors"
           >
             <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Call {BUSINESS.phoneDisplay}</span>
@@ -278,7 +328,7 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
             }}
             className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#2476A6] hover:underline cursor-pointer"
           >
-            Submit Another Enquiry
+            Submit Another
           </button>
         </div>
       </div>
@@ -286,6 +336,14 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
   }
 
   const idPrefix = mode === 'commercial' ? 'comm-quote' : 'gen-quote';
+  const activeEmail =
+    mode === 'commercial' || inquiryType === 'quote'
+      ? BUSINESS.emails.quotations
+      : BUSINESS.emails.general;
+  const activeEmailHref =
+    mode === 'commercial' || inquiryType === 'quote'
+      ? BUSINESS.emails.quotationsHref
+      : BUSINESS.emails.generalHref;
 
   return (
     <form
@@ -300,6 +358,65 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
         >
           {serverError}
         </div>
+      )}
+
+      {mode === 'general' && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-[#172D3A]">
+            What can we help you with?
+          </legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <label
+              className={`flex flex-col justify-center rounded-lg border p-3.5 cursor-pointer transition-colors ${
+                inquiryType === 'quote'
+                  ? 'border-[#076F85] bg-[#F4F6F8]'
+                  : 'border-[#D5DDE3] bg-white hover:bg-[#F4F6F8]'
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-[#172D3A]">
+                <input
+                  type="radio"
+                  name="general-inquiry-type"
+                  checked={inquiryType === 'quote'}
+                  onChange={() => {
+                    setInquiryType('quote');
+                    clearFieldError('notes');
+                  }}
+                  className="w-4 h-4 accent-[#076F85]"
+                />
+                <span>Request a Quote</span>
+              </span>
+              <span className="mt-1 pl-6 text-xs text-[#4A5B66]">
+                Routed to {BUSINESS.emails.quotations}
+              </span>
+            </label>
+
+            <label
+              className={`flex flex-col justify-center rounded-lg border p-3.5 cursor-pointer transition-colors ${
+                inquiryType === 'inquiry'
+                  ? 'border-[#076F85] bg-[#F4F6F8]'
+                  : 'border-[#D5DDE3] bg-white hover:bg-[#F4F6F8]'
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-[#172D3A]">
+                <input
+                  type="radio"
+                  name="general-inquiry-type"
+                  checked={inquiryType === 'inquiry'}
+                  onChange={() => {
+                    setInquiryType('inquiry');
+                    clearFieldError('services');
+                  }}
+                  className="w-4 h-4 accent-[#076F85]"
+                />
+                <span>General Inquiry</span>
+              </span>
+              <span className="mt-1 pl-6 text-xs text-[#4A5B66]">
+                Routed to {BUSINESS.emails.general}
+              </span>
+            </label>
+          </div>
+        </fieldset>
       )}
 
       {mode === 'commercial' ? (
@@ -648,15 +765,27 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
           htmlFor={`${idPrefix}-notes`}
           className="block text-sm font-semibold text-[#172D3A] mb-1.5"
         >
-          Additional service information
+          {mode === 'general' && inquiryType === 'inquiry'
+            ? 'Your question or inquiry message'
+            : 'Additional service information'}
         </label>
         <textarea
           id={`${idPrefix}-notes`}
           rows={4}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={(e) => {
+            setNotes(e.target.value);
+            clearFieldError('notes');
+          }}
+          aria-invalid={Boolean(errors.notes)}
+          aria-describedby={errors.notes ? `${idPrefix}-notes-err` : undefined}
           className="w-full px-3.5 py-2.5 rounded-lg border border-[#9AA8B2] bg-white text-[#172D3A] text-base"
         />
+        {errors.notes && (
+          <p id={`${idPrefix}-notes-err`} role="alert" className="mt-1.5 text-sm font-medium text-red-700">
+            {errors.notes}
+          </p>
+        )}
         <p className="mt-1 text-xs text-[#4A5B66]">
           Provide garment types, quantities, preferred drop-off dates, or specific care requirements.
         </p>
@@ -669,14 +798,24 @@ export function QuoteForm({ mode, preselectedServiceSlug }: QuoteFormProps) {
           className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-[#076F85] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#055B6D] disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting
-            ? 'Saving Enquiry...'
+            ? 'Saving...'
             : mode === 'commercial'
               ? 'Request My Commercial Quote'
-              : 'Request My Quote'}
+              : inquiryType === 'inquiry'
+                ? 'Send General Inquiry'
+                : 'Request My Quote'}
         </button>
 
         <span className="text-xs text-[#4A5B66]">
-          Or call <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline tabular-nums">{BUSINESS.phoneDisplay}</a> directly.
+          Or email{' '}
+          <a href={activeEmailHref} className="font-semibold text-[#076F85] hover:underline">
+            {activeEmail}
+          </a>{' '}
+          or call{' '}
+          <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline tabular-nums">
+            {BUSINESS.phoneDisplay}
+          </a>
+          .
         </span>
       </div>
     </form>

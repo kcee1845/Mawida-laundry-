@@ -198,8 +198,14 @@ export function CommercialPage({ onNavigate }: CommercialPageProps) {
               Request a Commercial Laundry Quotation
             </h2>
             <p className="mt-2 text-[#4A5B66]">
-              Complete the commercial enquiry form below and our team will prepare a tailored
-              proposal.
+              Complete the commercial enquiry form below or email{' '}
+              <a
+                href={BUSINESS.emails.quotationsHref}
+                className="font-semibold text-[#076F85] hover:underline"
+              >
+                {BUSINESS.emails.quotations}
+              </a>{' '}
+              directly and our team will prepare a tailored proposal.
             </p>
           </div>
           <QuoteForm mode="commercial" />

@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Home, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Clock, Home, Mail, MapPin, Phone } from 'lucide-react';
 import { BlendedHeroSlider } from '../components/BlendedHeroSlider';
 import { ContactActions } from '../components/ContactActions';
 import { FaqAccordion } from '../components/FaqAccordion';
@@ -127,6 +127,29 @@ export function AreaMicrositePage({ area, onNavigate }: AreaMicrositePageProps) 
                 >
                   {BUSINESS.phoneDisplay}
                 </a>
+              </p>
+              <p className="text-sm text-[#4A5B66] flex items-start gap-2">
+                <Mail className="w-4 h-4 text-[#076F85] shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="flex flex-col gap-0.5">
+                  <span>
+                    General:{' '}
+                    <a
+                      href={BUSINESS.emails.generalHref}
+                      className="font-semibold text-[#076F85] hover:underline break-all"
+                    >
+                      {BUSINESS.emails.general}
+                    </a>
+                  </span>
+                  <span>
+                    Quotes:{' '}
+                    <a
+                      href={BUSINESS.emails.quotationsHref}
+                      className="font-semibold text-[#076F85] hover:underline break-all"
+                    >
+                      {BUSINESS.emails.quotations}
+                    </a>
+                  </span>
+                </span>
               </p>
             </div>
 

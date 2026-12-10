@@ -1,9 +1,12 @@
+import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
+import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
 import {
+  BUSINESS,
   getAllSitemapRoutes,
   resolveAnyRoute,
   type ResolvedRoute,
@@ -13,6 +16,9 @@ import {
   getCanonicalUrl,
   getSocialImageUrl,
 } from './src/data/seoSchema.ts';
+
+const GENERAL_EMAIL = process.env.GENERAL_EMAIL || BUSINESS.emails.general;
+const QUOTATIONS_EMAIL = process.env.QUOTATIONS_EMAIL || BUSINESS.emails.quotations;
 
 const PORT = 3000;
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -50,6 +56,8 @@ const ALLOWED_FREQUENCIES = new Set([
 export interface StoredEnquiry {
   id: string;
   mode: 'general' | 'commercial';
+  inquiryType: 'quote' | 'inquiry';
+  routedTo: string;
   contactName: string;
   companyName?: string;
   phone: string;
@@ -61,6 +69,7 @@ export interface StoredEnquiry {
   frequency?: string;
   services: string[];
   notes?: string;
+  emailDispatched?: boolean;
   createdAt: string;
 }
 
@@ -159,6 +168,64 @@ function isRateLimited(clientKey: string): boolean {
   return false;
 }
 
+async function dispatchEnquiryEmail(record: StoredEnquiry): Promise<boolean> {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  if (!host || !user || !pass) {
+    return false;
+  }
+
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+  const fromAddress = (process.env.SMTP_FROM || user).replace(/[\r\n]/g, '');
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port: Number.isFinite(port) ? port : 587,
+    secure,
+    auth: { user, pass },
+  });
+
+  const safeSubjectType =
+    record.inquiryType === 'inquiry'
+      ? 'General Inquiry'
+      : record.mode === 'commercial'
+        ? 'Commercial Quote Request'
+        : 'Laundry Quote Request';
+
+  const safeContact = record.contactName.replace(/[\r\n]/g, ' ');
+  const lines = [
+    `Reference: ${record.id}`,
+    `Category: ${safeSubjectType}`,
+    `Routed To: ${record.routedTo}`,
+    ...(record.companyName ? [`Company: ${record.companyName}`] : []),
+    `Contact: ${record.contactName}`,
+    `Telephone: ${record.phone}`,
+    ...(record.email ? [`Customer Email: ${record.email}`] : []),
+    ...(record.customerType ? [`Customer Type: ${record.customerType}`] : []),
+    ...(record.industry ? [`Industry: ${record.industry}`] : []),
+    ...(record.frequency ? [`Frequency: ${record.frequency}`] : []),
+    ...(record.estimatedVolume ? [`Estimated Volume: ${record.estimatedVolume}`] : []),
+    ...(record.preferredTurnaround
+      ? [`Preferred Turnaround: ${record.preferredTurnaround}`]
+      : []),
+    ...(record.services.length > 0 ? [`Services: ${record.services.join(', ')}`] : []),
+    ...(record.notes ? [`Notes:\n${record.notes}`] : []),
+    `Submitted At: ${record.createdAt}`,
+  ];
+
+  await transporter.sendMail({
+    from: `"Mawida Website" <${fromAddress}>`,
+    to: record.routedTo,
+    ...(record.email ? { replyTo: record.email.replace(/[\r\n]/g, '') } : {}),
+    subject: `[${record.id}] ${safeSubjectType} — ${safeContact}`,
+    text: lines.join('\n'),
+  });
+
+  return true;
+}
+
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
@@ -207,6 +274,10 @@ async function startServer() {
         return;
       }
 
+      const inquiryType: 'quote' | 'inquiry' =
+        mode === 'general' && body.inquiryType === 'inquiry' ? 'inquiry' : 'quote';
+      const routedTo = inquiryType === 'inquiry' ? GENERAL_EMAIL : QUOTATIONS_EMAIL;
+
       const contactName = cleanText(body.contactName, 120);
       const companyName = cleanText(body.companyName, 140);
       const phone = cleanText(body.phone, 40);
@@ -239,8 +310,11 @@ async function startServer() {
         )
       );
 
-      if (services.length === 0) {
+      if (inquiryType === 'quote' && services.length === 0) {
         fieldErrors.services = 'Please select at least one service.';
+      }
+      if (inquiryType === 'inquiry' && services.length === 0 && !notes) {
+        fieldErrors.notes = 'Please enter your inquiry message or select a service.';
       }
 
       if (Object.keys(fieldErrors).length > 0) {
@@ -280,6 +354,8 @@ async function startServer() {
       const record: StoredEnquiry = {
         id: generateReferenceId(),
         mode,
+        inquiryType,
+        routedTo,
         contactName,
         ...(companyName ? { companyName } : {}),
         phone,
@@ -294,6 +370,16 @@ async function startServer() {
         createdAt: new Date().toISOString(),
       };
 
+      let emailDispatched = false;
+      try {
+        emailDispatched = await dispatchEnquiryEmail(record);
+      } catch (mailErr) {
+        console.error('SMTP delivery error (record still saved):', mailErr);
+      }
+      if (emailDispatched) {
+        record.emailDispatched = true;
+      }
+
       await appendEnquiry(record);
 
       res.status(201).json({
@@ -301,6 +387,9 @@ async function startServer() {
         referenceId: record.id,
         createdAt: record.createdAt,
         services: record.services,
+        inquiryType: record.inquiryType,
+        routedTo: record.routedTo,
+        emailDispatched,
       });
     } catch (error) {
       console.error('Failed to save enquiry:', error);

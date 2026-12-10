@@ -53,6 +53,24 @@ export function Footer({ onNavigate }: FooterProps) {
                   {BUSINESS.phoneDisplay}
                 </a>
               </p>
+              <p>
+                <span className="font-semibold text-white">General Inquiries:</span>{' '}
+                <a
+                  href={BUSINESS.emails.generalHref}
+                  className="text-[#8FD3E8] hover:underline font-medium break-all"
+                >
+                  {BUSINESS.emails.general}
+                </a>
+              </p>
+              <p>
+                <span className="font-semibold text-white">Quotations:</span>{' '}
+                <a
+                  href={BUSINESS.emails.quotationsHref}
+                  className="text-[#8FD3E8] hover:underline font-medium break-all"
+                >
+                  {BUSINESS.emails.quotations}
+                </a>
+              </p>
               <p className="tabular-nums">
                 <span className="font-semibold text-white">Hours:</span>{' '}
                 {BUSINESS.hours.displayLine}
