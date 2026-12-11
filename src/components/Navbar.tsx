@@ -81,10 +81,9 @@ export function Navbar({ currentPath, onNavigate, themeMode, onThemeChange }: Na
             onClick={() => onThemeChange(currentTheme.next)}
             title={`Theme: ${currentTheme.label} (click for ${nextTheme.label})`}
             aria-label={`Color theme: ${currentTheme.label}. Switch to ${nextTheme.label}`}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-[#D5DDE3] dark:border-[#243746] text-[#172D3A] dark:text-[#E6EEF3] bg-white dark:bg-[#13202B] hover:bg-[#F4F6F8] dark:hover:bg-[#1B2C39] text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-[#D5DDE3] dark:border-[#243746] text-[#172D3A] dark:text-[#E6EEF3] bg-white dark:bg-[#13202B] hover:bg-[#F4F6F8] dark:hover:bg-[#1B2C39] transition-colors cursor-pointer"
           >
             <ThemeIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">{currentTheme.label}</span>
           </button>
 
           <a
@@ -149,15 +148,17 @@ export function Navbar({ currentPath, onNavigate, themeMode, onThemeChange }: Na
                     key={id}
                     type="button"
                     onClick={() => onThemeChange(id)}
+                    title={label}
+                    aria-label={`${label} theme`}
                     aria-pressed={active}
-                    className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center min-h-[38px] rounded-md transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#076F85] dark:bg-[#0A849D] text-white'
                         : 'text-[#172D3A] dark:text-[#CBD5E1] hover:bg-white dark:hover:bg-[#13202B]'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">{label}</span>
                   </button>
                 );
               })}

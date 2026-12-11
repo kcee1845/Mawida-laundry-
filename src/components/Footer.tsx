@@ -216,15 +216,17 @@ export function Footer({ onNavigate, themeMode, onThemeChange }: FooterProps) {
                       key={id}
                       type="button"
                       onClick={() => onThemeChange(id)}
+                      title={label}
+                      aria-label={`${label} theme`}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex items-center justify-center min-w-[32px] min-h-[28px] px-2 py-1 rounded-md transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#0A849D] text-white'
                           : 'text-white/75 hover:text-white hover:bg-white/10'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{label}</span>
+                      <span className="sr-only">{label}</span>
                     </button>
                   );
                 })}
