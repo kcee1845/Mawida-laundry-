@@ -1,14 +1,27 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import type { ThemeMode } from '../App';
 import { NAV_ROUTES, type RoutePath } from '../data/mawidaData';
 
 interface NavbarProps {
   currentPath: RoutePath;
   onNavigate: (path: string) => void;
+  themeMode: ThemeMode;
+  onThemeChange: (mode: ThemeMode) => void;
 }
 
-export function Navbar({ currentPath, onNavigate }: NavbarProps) {
+const THEME_CYCLE: { id: ThemeMode; label: string; next: ThemeMode; Icon: typeof Monitor }[] = [
+  { id: 'auto', label: 'Auto', next: 'light', Icon: Monitor },
+  { id: 'light', label: 'Light', next: 'dark', Icon: Sun },
+  { id: 'dark', label: 'Dark', next: 'auto', Icon: Moon },
+];
+
+export function Navbar({ currentPath, onNavigate, themeMode, onThemeChange }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const currentTheme = THEME_CYCLE.find((t) => t.id === themeMode) || THEME_CYCLE[0];
+  const nextTheme = THEME_CYCLE.find((t) => t.id === currentTheme.next) || THEME_CYCLE[0];
+  const ThemeIcon = currentTheme.Icon;
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -21,7 +34,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#111D27]/95 backdrop-blur-sm border-b border-[#D5DDE3] dark:border-[#243746] transition-colors duration-150">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Official Mawida brand logo */}
         <a
           href="/"
@@ -61,8 +74,19 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Theme cycle + primary action + mobile menu trigger */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onThemeChange(currentTheme.next)}
+            title={`Theme: ${currentTheme.label} (click for ${nextTheme.label})`}
+            aria-label={`Color theme: ${currentTheme.label}. Switch to ${nextTheme.label}`}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-[#D5DDE3] dark:border-[#243746] text-[#172D3A] dark:text-[#E6EEF3] bg-white dark:bg-[#13202B] hover:bg-[#F4F6F8] dark:hover:bg-[#1B2C39] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <ThemeIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">{currentTheme.label}</span>
+          </button>
+
           <a
             href="/contact#quote-form"
             onClick={(e) => handleLinkClick(e, '/contact#quote-form')}
@@ -112,7 +136,32 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
               </a>
             );
           })}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5">
+            <div
+              role="group"
+              aria-label="Color theme"
+              className="grid grid-cols-3 gap-1 rounded-lg border border-[#D5DDE3] dark:border-[#243746] bg-[#F4F6F8] dark:bg-[#0E1821] p-1"
+            >
+              {THEME_CYCLE.map(({ id, label, Icon }) => {
+                const active = themeMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onThemeChange(id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#076F85] dark:bg-[#0A849D] text-white'
+                        : 'text-[#172D3A] dark:text-[#CBD5E1] hover:bg-white dark:hover:bg-[#13202B]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
             <a
               href="/contact#quote-form"
               onClick={(e) => handleLinkClick(e, '/contact#quote-form')}

@@ -52,13 +52,10 @@
             (mode === 'auto' &&
               window.matchMedia &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.style.colorScheme = 'light';
-          }
+          var root = document.documentElement;
+          root.dataset.theme = mode;
+          root.classList.toggle('dark', Boolean(isDark));
+          root.style.colorScheme = mode === 'auto' ? 'light dark' : mode;
         } catch (e) {}
       })();
     </script>

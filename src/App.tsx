@@ -62,13 +62,17 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const media =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
 
     const applyTheme = () => {
-      const isDark =
-        themeMode === 'dark' || (themeMode === 'auto' && media.matches);
+      const systemDark = Boolean(media && media.matches);
+      const isDark = themeMode === 'dark' || (themeMode === 'auto' && systemDark);
+      root.dataset.theme = themeMode;
       root.classList.toggle('dark', isDark);
-      root.style.colorScheme = isDark ? 'dark' : 'light';
+      root.style.colorScheme = themeMode === 'auto' ? 'light dark' : themeMode;
     };
 
     applyTheme();
@@ -78,15 +82,42 @@ export default function App() {
       // Ignore storage write failure
     }
 
-    if (themeMode !== 'auto') return;
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== 'mawida-theme') return;
+      const next = event.newValue;
+      if (next === 'light' || next === 'dark' || next === 'auto') {
+        setThemeMode(next);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
 
-    const handleChange = () => applyTheme();
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', handleChange);
-      return () => media.removeEventListener('change', handleChange);
+    if (themeMode !== 'auto' || !media) {
+      return () => window.removeEventListener('storage', handleStorage);
     }
-    media.addListener(handleChange);
-    return () => media.removeListener(handleChange);
+
+    const handleSystemChange = () => applyTheme();
+    const handleVisibilityChange = () => {
+      if (!document.hidden) applyTheme();
+    };
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', handleSystemChange);
+    } else if (typeof media.addListener === 'function') {
+      media.addListener(handleSystemChange);
+    }
+    window.addEventListener('focus', handleSystemChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleSystemChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (typeof media.removeEventListener === 'function') {
+        media.removeEventListener('change', handleSystemChange);
+      } else if (typeof media.removeListener === 'function') {
+        media.removeListener(handleSystemChange);
+      }
+    };
   }, [themeMode]);
 
   const navigate = useCallback((target: string) => {
@@ -197,7 +228,12 @@ export default function App() {
           Skip to main content
         </a>
 
-        <Navbar currentPath={resolved.meta.path} onNavigate={navigate} />
+        <Navbar
+          currentPath={resolved.meta.path}
+          onNavigate={navigate}
+          themeMode={themeMode}
+          onThemeChange={setThemeMode}
+        />
 
         <main id="main-content" className="flex-1">
           {resolved.kind === 'static' && resolved.pathname === '/' && (
