@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -21,6 +22,13 @@
     font-family: var(--font-sans);
     color: var(--color-navy);
     background-color: var(--color-canvas);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color: #E6EEF3;
+    background-color: #0B141B;
+    color-scheme: dark;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -54,6 +62,7 @@
     outline-offset: 2px;
   }
 
+  html.dark :focus-visible,
   .on-navy :focus-visible {
     outline: 3px solid #69BBDD;
     outline-offset: 2px;

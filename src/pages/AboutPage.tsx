@@ -34,16 +34,16 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       <section className="py-14 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-3xl mx-auto text-center space-y-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               Get to Know Mawida Laundry &amp; Dry Cleaners
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               Located at{' '}
               <a
                 href={BUSINESS.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 163 Bram Fischer Drive in Ferndale, Randburg
               </a>
@@ -52,7 +52,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/commercial-laundry#film-media"
                 onClick={(e) => handleNav(e, '/commercial-laundry#film-media')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 film production companies
               </a>
@@ -60,7 +60,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/commercial-laundry#hotels-hospitality"
                 onClick={(e) => handleNav(e, '/commercial-laundry#hotels-hospitality')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 hospitality businesses
               </a>
@@ -68,7 +68,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/commercial-laundry#restaurants"
                 onClick={(e) => handleNav(e, '/commercial-laundry#restaurants')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 restaurants
               </a>
@@ -76,7 +76,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/commercial-laundry#hospitals-healthcare"
                 onClick={(e) => handleNav(e, '/commercial-laundry#hospitals-healthcare')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 healthcare facilities
               </a>
@@ -84,7 +84,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/services"
                 onClick={(e) => handleNav(e, '/services')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 eight specialised services
               </a>
@@ -93,24 +93,24 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <article className="bg-white rounded-xl border border-[#D5DDE3] p-6">
-              <h3 className="font-display text-lg font-bold text-[#172D3A]">Our Mission</h3>
-              <p className="mt-2 text-sm text-[#4A5B66] leading-relaxed">
+            <article className="bg-white dark:bg-[#13202B] rounded-xl border border-[#D5DDE3] dark:border-[#243746] p-6">
+              <h3 className="font-display text-lg font-bold text-[#172D3A] dark:text-[#EEF4F8]">Our Mission</h3>
+              <p className="mt-2 text-sm text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
                 To provide professional, reliable and convenient laundry solutions that meet diverse
                 residential and commercial needs through quality service, attention to detail and
                 personalised care.
               </p>
             </article>
-            <article className="bg-white rounded-xl border border-[#D5DDE3] p-6">
-              <h3 className="font-display text-lg font-bold text-[#172D3A]">Our Vision</h3>
-              <p className="mt-2 text-sm text-[#4A5B66] leading-relaxed">
+            <article className="bg-white dark:bg-[#13202B] rounded-xl border border-[#D5DDE3] dark:border-[#243746] p-6">
+              <h3 className="font-display text-lg font-bold text-[#172D3A] dark:text-[#EEF4F8]">Our Vision</h3>
+              <p className="mt-2 text-sm text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
                 To become a preferred laundry and specialised fabric care partner in Johannesburg,
                 recognised for professionalism, quality, reliability and customer satisfaction.
               </p>
             </article>
-            <article className="bg-white rounded-xl border border-[#D5DDE3] p-6">
-              <h3 className="font-display text-lg font-bold text-[#172D3A]">Our Commitment</h3>
-              <p className="mt-2 text-sm text-[#4A5B66] leading-relaxed">
+            <article className="bg-white dark:bg-[#13202B] rounded-xl border border-[#D5DDE3] dark:border-[#243746] p-6">
+              <h3 className="font-display text-lg font-bold text-[#172D3A] dark:text-[#EEF4F8]">Our Commitment</h3>
+              <p className="mt-2 text-sm text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
                 To understand our customers’ requirements and provide appropriate laundry solutions
                 that support both everyday households and demanding commercial schedules.
               </p>
@@ -120,9 +120,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* Core Values */}
-      <section className="bg-white border-y border-[#D5DDE3] py-14 lg:py-16">
+      <section className="bg-white dark:bg-[#13202B] border-y border-[#D5DDE3] dark:border-[#243746] py-14 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A] text-center mb-8">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A] dark:text-[#EEF4F8] text-center mb-8">
             Our Core Values
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -151,13 +151,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             ].map(([title, desc], idx) => (
               <article
                 key={title}
-                className="bg-[#F4F6F8] rounded-xl border border-[#D5DDE3] p-6"
+                className="bg-[#F4F6F8] dark:bg-[#0E1821] rounded-xl border border-[#D5DDE3] dark:border-[#243746] p-6"
               >
-                <p className="text-xs font-semibold text-[#2476A6] tabular-nums mb-2">
+                <p className="text-xs font-semibold text-[#2476A6] dark:text-[#7CE8FF] tabular-nums mb-2">
                   0{idx + 1}.
                 </p>
-                <h3 className="font-display text-lg font-bold text-[#172D3A]">{title}</h3>
-                <p className="mt-2 text-sm text-[#4A5B66]">{desc}</p>
+                <h3 className="font-display text-lg font-bold text-[#172D3A] dark:text-[#EEF4F8]">{title}</h3>
+                <p className="mt-2 text-sm text-[#4A5B66] dark:text-[#B4C6D2]">{desc}</p>
               </article>
             ))}
           </div>
@@ -167,7 +167,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Valued Clients */}
       <section className="py-14 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A] text-center mb-8">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#172D3A] dark:text-[#EEF4F8] text-center mb-8">
             Trusted by Our Valued Customers
           </h2>
           <ClientLogoGrid />
@@ -175,7 +175,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* Navy CTA */}
-      <section className="bg-[#172D3A] text-white on-navy py-14">
+      <section className="bg-[#172D3A] dark:bg-[#071118] text-white on-navy dark:border-t dark:border-[#243746] py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-display text-2xl font-bold text-white">

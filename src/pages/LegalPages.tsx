@@ -27,13 +27,13 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
         onNavigate={onNavigate}
       />
 
-      <section className="bg-white py-14 lg:py-20">
+      <section className="bg-white dark:bg-[#13202B] py-14 lg:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               1. Information We Collect
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               When you submit an enquiry form or contact us by telephone or WhatsApp, we collect
               your name, company name (for commercial enquiries), telephone number, optional email
               address, and details of the laundry or garment care services requested.
@@ -41,10 +41,10 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               2. How We Use Personal Information
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               We use the details you submit solely to respond to your enquiry, prepare service
               quotations, coordinate drop-off or collection arrangements, and fulfil requested
               laundry and dry cleaning services.
@@ -52,10 +52,10 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               3. Storage, Sharing and Security
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               We apply reasonable technical and organisational safeguards to protect submitted
               information against unauthorised access or disclosure. We never sell or rent personal
               information to third parties.
@@ -63,17 +63,17 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               4. Your Rights Under POPIA
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               You may request access to, correction of, or deletion of personal information we hold
               about you under the{' '}
               <a
                 href={AUTHORITY_LINKS.popiaRegulator}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 Information Regulator of South Africa (POPIA)
               </a>{' '}
@@ -81,33 +81,33 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
             </p>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-[#D5DDE3]">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">5. Contact Details</h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+          <div className="space-y-2 pt-2 border-t border-[#D5DDE3] dark:border-[#243746]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">5. Contact Details</h2>
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               {BUSINESS.name},{' '}
               <a
                 href={BUSINESS.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.address.fullDisplay}
               </a>
               . Telephone:{' '}
-              <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
+              <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline">
                 {BUSINESS.phoneDisplay}
               </a>
               . General Inquiries:{' '}
               <a
                 href={BUSINESS.emails.generalHref}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.emails.general}
               </a>
               . Quotations:{' '}
               <a
                 href={BUSINESS.emails.quotationsHref}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.emails.quotations}
               </a>
@@ -115,7 +115,7 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
               <a
                 href="/terms-and-conditions"
                 onClick={(e) => handleNav(e, '/terms-and-conditions')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 Terms &amp; Conditions
               </a>
@@ -150,13 +150,13 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
         onNavigate={onNavigate}
       />
 
-      <section className="bg-white py-14 lg:py-20">
+      <section className="bg-white dark:bg-[#13202B] py-14 lg:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               1. Quotations and Service Assessment
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               Pricing depends on the selected service, item quantity, fabric composition, and
               condition. Specialised services including dry cleaning, garment alterations, clothing
               dyeing, sneaker cleaning, shoe stretching, and carpet cleaning are subject to in-store
@@ -165,8 +165,8 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">2. Turnaround Times</h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">2. Turnaround Times</h2>
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               Turnaround depends on the service, fabric type, quantity, and current workload. Agreed
               collection times are confirmed when items are booked in; priority service is subject to
               availability.
@@ -174,52 +174,52 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               3. Care Labels and Fabric Suitability
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               Not all fabrics, dyes, or footwear constructions are suitable for every treatment. Our
               team assesses manufacturer care labels and material condition before proceeding.
             </p>
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">
               4. Commercial Arrangements
             </h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               Commercial laundry scopes, hygiene requirements, volumes, turnaround expectations, and
               recurring schedules are confirmed prior to commencement.
             </p>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-[#D5DDE3]">
-            <h2 className="font-display text-xl font-bold text-[#172D3A]">5. Contact Details</h2>
-            <p className="text-[#4A5B66] leading-relaxed">
+          <div className="space-y-2 pt-2 border-t border-[#D5DDE3] dark:border-[#243746]">
+            <h2 className="font-display text-xl font-bold text-[#172D3A] dark:text-[#EEF4F8]">5. Contact Details</h2>
+            <p className="text-[#4A5B66] dark:text-[#B4C6D2] leading-relaxed">
               {BUSINESS.name},{' '}
               <a
                 href={BUSINESS.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.address.fullDisplay}
               </a>
               . Telephone:{' '}
-              <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] hover:underline">
+              <a href={BUSINESS.phoneHref} className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline">
                 {BUSINESS.phoneDisplay}
               </a>
               . General Inquiries:{' '}
               <a
                 href={BUSINESS.emails.generalHref}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.emails.general}
               </a>
               . Quotations:{' '}
               <a
                 href={BUSINESS.emails.quotationsHref}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 {BUSINESS.emails.quotations}
               </a>
@@ -227,7 +227,7 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
               <a
                 href="/privacy-policy"
                 onClick={(e) => handleNav(e, '/privacy-policy')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 Privacy Policy
               </a>{' '}
@@ -235,7 +235,7 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
               <a
                 href="/commercial-laundry"
                 onClick={(e) => handleNav(e, '/commercial-laundry')}
-                className="font-semibold text-[#076F85] hover:underline"
+                className="font-semibold text-[#076F85] dark:text-[#56C4DC] hover:underline"
               >
                 commercial laundry solutions
               </a>

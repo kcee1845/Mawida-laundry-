@@ -32,7 +32,7 @@ export function ContactActions({
   const secondaryCls =
     variant === 'navy'
       ? 'border border-[#8FD3E8] text-[#8FD3E8] hover:bg-white/10'
-      : 'border border-[#076F85] text-[#076F85] bg-white hover:bg-[#F4F6F8]';
+      : 'border border-[#076F85] dark:border-[#56C4DC] text-[#076F85] dark:text-[#56C4DC] bg-white dark:bg-[#13202B] hover:bg-[#F4F6F8] dark:hover:bg-[#1B2C39]';
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -40,7 +40,7 @@ export function ContactActions({
         href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#076F85] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#055B6D] transition-colors duration-150"
+        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#076F85] dark:bg-[#0A849D] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#055B6D] dark:hover:bg-[#076F85] transition-colors duration-150"
       >
         <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>WhatsApp Us — {BUSINESS.phoneDisplay}</span>

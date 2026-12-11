@@ -40,9 +40,54 @@ function readLocation(): LocationState {
   };
 }
 
+export type ThemeMode = 'auto' | 'light' | 'dark';
+
+function readStoredThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'auto';
+  try {
+    const saved = window.localStorage.getItem('mawida-theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage read failure
+  }
+  return 'auto';
+}
+
 export default function App() {
   const [loc, setLoc] = useState<LocationState>(() => readLocation());
   const [navTick, setNavTick] = useState(0);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => readStoredThemeMode());
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = () => {
+      const isDark =
+        themeMode === 'dark' || (themeMode === 'auto' && media.matches);
+      root.classList.toggle('dark', isDark);
+      root.style.colorScheme = isDark ? 'dark' : 'light';
+    };
+
+    applyTheme();
+    try {
+      window.localStorage.setItem('mawida-theme', themeMode);
+    } catch {
+      // Ignore storage write failure
+    }
+
+    if (themeMode !== 'auto') return;
+
+    const handleChange = () => applyTheme();
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', handleChange);
+      return () => media.removeEventListener('change', handleChange);
+    }
+    media.addListener(handleChange);
+    return () => media.removeListener(handleChange);
+  }, [themeMode]);
 
   const navigate = useCallback((target: string) => {
     const url = new URL(target, window.location.origin);
@@ -144,7 +189,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F4F6F8] text-[#172D3A]">
+      <div className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B141B] text-[#172D3A] dark:text-[#EEF4F8] transition-colors duration-150">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#076F85] focus:text-white focus:font-semibold"
@@ -187,7 +232,11 @@ export default function App() {
           )}
         </main>
 
-        <Footer onNavigate={navigate} />
+        <Footer
+          onNavigate={navigate}
+          themeMode={themeMode}
+          onThemeChange={setThemeMode}
+        />
         <MobileActionBar onNavigate={navigate} />
       </div>
     </MotionConfig>

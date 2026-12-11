@@ -23,7 +23,7 @@ export function ResilientImage({
   if (failed) {
     return (
       <div
-        className={`relative overflow-hidden rounded-xl border border-[#D5DDE3] bg-gradient-to-br from-[#172D3A] via-[#087C94] to-[#2476A6] text-white flex flex-col items-center justify-center p-6 text-center ${aspectClass} ${className}`}
+        className={`relative overflow-hidden rounded-xl border border-[#D5DDE3] dark:border-[#243746] bg-gradient-to-br from-[#172D3A] via-[#087C94] to-[#2476A6] text-white flex flex-col items-center justify-center p-6 text-center ${aspectClass} ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -34,7 +34,7 @@ export function ResilientImage({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-[#D5DDE3] bg-[#E6EEF3] ${aspectClass} ${className}`}>
+    <div className={`relative overflow-hidden rounded-xl border border-[#D5DDE3] dark:border-[#243746] bg-[#E6EEF3] dark:bg-[#0E1821] ${aspectClass} ${className}`}>
       <img
         src={src}
         alt={alt}

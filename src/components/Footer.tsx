@@ -1,3 +1,5 @@
+import { Monitor, Moon, Sun } from 'lucide-react';
+import type { ThemeMode } from '../App';
 import {
   AREA_MICROSITES,
   BUSINESS,
@@ -8,16 +10,24 @@ import {
 
 interface FooterProps {
   onNavigate: (path: string) => void;
+  themeMode: ThemeMode;
+  onThemeChange: (mode: ThemeMode) => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+const THEME_OPTIONS: { id: ThemeMode; label: string; Icon: typeof Monitor }[] = [
+  { id: 'auto', label: 'Auto', Icon: Monitor },
+  { id: 'light', label: 'Light', Icon: Sun },
+  { id: 'dark', label: 'Dark', Icon: Moon },
+];
+
+export function Footer({ onNavigate, themeMode, onThemeChange }: FooterProps) {
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
   };
 
   return (
-    <footer className="bg-[#172D3A] text-white on-navy border-t border-white/10">
+    <footer className="bg-[#172D3A] dark:bg-[#071118] text-white on-navy border-t border-white/10 dark:border-[#243746] transition-colors duration-150">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
@@ -162,7 +172,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/15 space-y-3">
+        <div className="mt-10 pt-6 border-t border-white/15 space-y-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
             <span className="font-semibold text-white">Areas Served:</span>
             {AREA_MICROSITES.map((area, idx) => (
@@ -179,7 +189,7 @@ export function Footer({ onNavigate }: FooterProps) {
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/70">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-white/70">
             <p>&copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
             <p>
               Website designed by{' '}
@@ -192,7 +202,34 @@ export function Footer({ onNavigate }: FooterProps) {
                 0787111811
               </a>
             </p>
-            <p>Ferndale, Randburg · Johannesburg, South Africa</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <p>Ferndale, Randburg · Johannesburg, South Africa</p>
+              <div
+                role="group"
+                aria-label="Color theme"
+                className="inline-flex items-center rounded-lg border border-white/15 bg-white/5 p-0.5"
+              >
+                {THEME_OPTIONS.map(({ id, label, Icon }) => {
+                  const active = themeMode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onThemeChange(id)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#0A849D] text-white'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>
