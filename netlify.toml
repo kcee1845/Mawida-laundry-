@@ -19,14 +19,8 @@
     Cache-Control = "no-store"
 
 [[redirects]]
-  from = "/api/enquiries"
-  to = "/.netlify/functions/enquiries"
-  status = 200
-  force = true
-
-[[redirects]]
   from = "/api/send-email"
-  to = "/.netlify/functions/enquiries"
+  to = "/api/enquiries"
   status = 200
   force = true
 
