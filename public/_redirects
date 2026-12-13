@@ -3,6 +3,11 @@
 /services                /index.html  200
 /services/:service       /index.html  200
 /commercial-laundry      /index.html  200
+/blog                    /index.html  200
+/blog/:slug              /index.html  200
+/book-pickup             /index.html  200
+/dry-cleaners-randburg   /index.html  200
 /areas/:area             /index.html  200
 /privacy-policy          /index.html  200
 /terms-and-conditions    /index.html  200
+

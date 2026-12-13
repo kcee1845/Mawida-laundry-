@@ -49,10 +49,10 @@ export function Navbar({ currentPath, onNavigate, themeMode, onThemeChange }: Na
           />
         </a>
 
-        {/* Zone 2: 5 clean single-line text navigation links */}
+        {/* Zone 2: Clean single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-[#172D3A] dark:text-[#E6EEF3]"
+          className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-[#172D3A] dark:text-[#E6EEF3]"
         >
           {NAV_ROUTES.map((item) => {
             const isActive = currentPath === item.path;

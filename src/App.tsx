@@ -11,8 +11,12 @@ import {
 } from './data/seoSchema';
 import { AboutPage } from './pages/AboutPage';
 import { AreaMicrositePage } from './pages/AreaMicrositePage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { BlogIndexPage } from './pages/BlogIndexPage';
+import { BookPickupPage } from './pages/BookPickupPage';
 import { CommercialPage } from './pages/CommercialPage';
 import { ContactPage } from './pages/ContactPage';
+import { DryCleanersRandburgPage } from './pages/DryCleanersRandburgPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import { ServicesPage } from './pages/ServicesPage';
@@ -250,6 +254,18 @@ export default function App() {
           )}
           {resolved.kind === 'static' && resolved.pathname === '/commercial-laundry' && (
             <CommercialPage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/blog' && (
+            <BlogIndexPage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'article' && (
+            <ArticleDetailPage article={resolved.article} onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/book-pickup' && (
+            <BookPickupPage onNavigate={navigate} />
+          )}
+          {resolved.kind === 'static' && resolved.pathname === '/dry-cleaners-randburg' && (
+            <DryCleanersRandburgPage onNavigate={navigate} />
           )}
           {resolved.kind === 'static' && resolved.pathname === '/about-us' && (
             <AboutPage onNavigate={navigate} />

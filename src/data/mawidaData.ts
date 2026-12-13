@@ -1,9 +1,14 @@
+import { ARTICLES, getArticleBySlug, type ArticleItem } from './articlesData';
+
 export type RoutePath =
   | '/'
   | '/services'
   | '/commercial-laundry'
+  | '/blog'
   | '/about-us'
   | '/contact'
+  | '/book-pickup'
+  | '/dry-cleaners-randburg'
   | '/privacy-policy'
   | '/terms-and-conditions';
 
@@ -36,9 +41,14 @@ export const BUSINESS = {
     addressLocality: 'Ferndale, Randburg',
     city: 'Johannesburg',
     addressRegion: 'Gauteng',
+    postalCode: '2194',
     addressCountry: 'ZA',
+    geo: {
+      latitude: -26.0936,
+      longitude: 28.0064,
+    },
     fullDisplay:
-      '163 Bram Fischer Drive, Ferndale, Randburg, Johannesburg, Gauteng, South Africa',
+      '163 Bram Fischer Drive, Ferndale, Randburg, Johannesburg, 2194, Gauteng, South Africa',
     shortDisplay: '163 Bram Fischer Drive, Ferndale, Randburg, Johannesburg',
   },
   hours: {
@@ -88,6 +98,16 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
     ogDescription:
       'Professional commercial laundry in Johannesburg for film productions, hotels, restaurants and healthcare facilities. Request a business quote from Mawida.',
   },
+  '/blog': {
+    path: '/blog',
+    label: 'Articles',
+    title: 'Garment Care Guides & Dry Cleaning Prices Randburg | Mawida Laundry',
+    description:
+      'Local dry cleaning price guides, emergency stain removal first-aid, suit & wedding dress care tips, and duvet/curtain cleaning advice in Randburg.',
+    ogTitle: 'Garment Care Guides & Dry Cleaning Prices Randburg | Mawida Laundry',
+    ogDescription:
+      'Local dry cleaning price guides, emergency stain removal first-aid, suit & wedding dress care tips, and duvet/curtain cleaning advice in Randburg.',
+  },
   '/about-us': {
     path: '/about-us',
     label: 'About Us',
@@ -107,6 +127,26 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
     ogTitle: 'Contact Mawida Laundry | Dry Cleaners Ferndale, Randburg',
     ogDescription:
       'Visit Mawida Laundry at 163 Bram Fischer Drive, Ferndale, Randburg. Call 078 981 0972 for professional laundry, dry cleaning and commercial enquiries.',
+  },
+  '/book-pickup': {
+    path: '/book-pickup',
+    label: 'Book Pickup',
+    title: 'Book Laundry & Dry Cleaning Pickup Randburg | Mawida Laundry',
+    description:
+      'Schedule door-to-door laundry and dry cleaning collection across Ferndale, Bordeaux, Blairgowrie, Cresta, Linden, Northriding and Bryanston. Send via WhatsApp 078 981 0972.',
+    ogTitle: 'Book Laundry & Dry Cleaning Pickup Randburg | Mawida Laundry',
+    ogDescription:
+      'Schedule door-to-door laundry and dry cleaning collection across Randburg and Johannesburg North directly via WhatsApp.',
+  },
+  '/dry-cleaners-randburg': {
+    path: '/dry-cleaners-randburg',
+    label: 'Dry Cleaners Randburg',
+    title: 'Mawida Laundry & Dry Cleaners Randburg | Fast Turnaround & Pickup',
+    description:
+      'Looking for reliable dry cleaners near you in Randburg? Mawida Laundry & Dry Cleaners offers door-to-door pickup across Ferndale, Bordeaux, Blairgowrie, Cresta, Linden, Northriding & Bryanston.',
+    ogTitle: 'Mawida Laundry & Dry Cleaners Randburg | Fast Turnaround & Pickup',
+    ogDescription:
+      'Looking for reliable dry cleaners near you in Randburg? Mawida Laundry & Dry Cleaners offers door-to-door pickup across Ferndale, Bordeaux, Blairgowrie, Cresta, Linden, Northriding & Bryanston.',
   },
   '/privacy-policy': {
     path: '/privacy-policy',
@@ -134,6 +174,7 @@ export const NAV_ROUTES: RouteMeta[] = [
   ROUTES['/'],
   ROUTES['/services'],
   ROUTES['/commercial-laundry'],
+  ROUTES['/blog'],
   ROUTES['/about-us'],
   ROUTES['/contact'],
 ];
@@ -629,7 +670,8 @@ export const AREA_MICROSITES: AreaMicrosite[] = [
 export type ResolvedRoute =
   | { kind: 'static'; meta: RouteMeta; pathname: RoutePath }
   | { kind: 'service'; meta: RouteMeta; pathname: string; service: ServiceItem }
-  | { kind: 'area'; meta: RouteMeta; pathname: string; area: AreaMicrosite };
+  | { kind: 'area'; meta: RouteMeta; pathname: string; area: AreaMicrosite }
+  | { kind: 'article'; meta: RouteMeta; pathname: string; article: ArticleItem };
 
 export function getAllSitemapRoutes(): Array<{
   path: string;
@@ -638,10 +680,18 @@ export function getAllSitemapRoutes(): Array<{
 }> {
   return [
     { path: '/', priority: '1.0', changefreq: 'weekly' },
+    { path: '/dry-cleaners-randburg', priority: '0.95', changefreq: 'weekly' },
     { path: '/services', priority: '0.9', changefreq: 'weekly' },
     { path: '/commercial-laundry', priority: '0.9', changefreq: 'weekly' },
+    { path: '/book-pickup', priority: '0.9', changefreq: 'weekly' },
+    { path: '/blog', priority: '0.85', changefreq: 'weekly' },
     { path: '/contact', priority: '0.8', changefreq: 'weekly' },
     { path: '/about-us', priority: '0.7', changefreq: 'weekly' },
+    ...ARTICLES.map((article) => ({
+      path: article.path,
+      priority: '0.85',
+      changefreq: 'weekly' as const,
+    })),
     ...SERVICES.map((service) => ({
       path: `/services/${service.id}`,
       priority: '0.85',
@@ -663,6 +713,26 @@ export function resolveAnyRoute(rawPath: string): ResolvedRoute {
   if (Object.hasOwn(ROUTES, cleaned)) {
     const pathname = cleaned as RoutePath;
     return { kind: 'static', meta: ROUTES[pathname], pathname };
+  }
+
+  if (cleaned.startsWith('/blog/')) {
+    const slug = cleaned.slice('/blog/'.length);
+    const article = getArticleBySlug(slug);
+    if (article) {
+      return {
+        kind: 'article',
+        pathname: article.path,
+        article,
+        meta: {
+          path: '/blog',
+          label: article.headline,
+          title: article.metaTitle,
+          description: article.metaDescription,
+          ogTitle: article.metaTitle,
+          ogDescription: article.metaDescription,
+        },
+      };
+    }
   }
 
   if (cleaned.startsWith('/services/')) {

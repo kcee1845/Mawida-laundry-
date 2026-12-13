@@ -1,4 +1,5 @@
-import { MapPin, Phone } from 'lucide-react';
+import { CalendarCheck, MessageCircle, Phone } from 'lucide-react';
+import { buildWhatsappUrl } from '../data/articlesData';
 import { BUSINESS } from '../data/mawidaData';
 
 interface MobileActionBarProps {
@@ -6,6 +7,10 @@ interface MobileActionBarProps {
 }
 
 export function MobileActionBar({ onNavigate }: MobileActionBarProps) {
+  const whatsappUrl = buildWhatsappUrl(
+    "Hi Mawida Laundry & Dry Cleaners! I'd like to request a quote or book a pickup in Randburg."
+  );
+
   return (
     <nav
       aria-label="Quick contact actions"
@@ -19,23 +24,24 @@ export function MobileActionBar({ onNavigate }: MobileActionBarProps) {
         <span>Call</span>
       </a>
       <a
-        href={BUSINESS.directionsUrl}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#076F85] dark:border-[#56C4DC] text-[#076F85] dark:text-[#56C4DC] font-semibold text-sm whitespace-nowrap"
       >
-        <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-        <span>Directions</span>
+        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>WhatsApp Us</span>
       </a>
       <a
-        href="/contact#quote-form"
+        href="/book-pickup"
         onClick={(e) => {
           e.preventDefault();
-          onNavigate('/contact#quote-form');
+          onNavigate('/book-pickup');
         }}
-        className="inline-flex items-center justify-center min-h-[44px] rounded-lg bg-[#076F85] dark:bg-[#0A849D] text-white font-semibold text-sm whitespace-nowrap"
+        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[#076F85] dark:bg-[#0A849D] text-white font-semibold text-sm whitespace-nowrap"
       >
-        Get a Quote
+        <CalendarCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Book Pickup</span>
       </a>
     </nav>
   );

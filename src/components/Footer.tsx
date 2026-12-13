@@ -1,5 +1,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { ThemeMode } from '../App';
+import { ARTICLES } from '../data/articlesData';
 import {
   AREA_MICROSITES,
   BUSINESS,
@@ -104,6 +105,24 @@ export function Footer({ onNavigate, themeMode, onThemeChange }: FooterProps) {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/book-pickup"
+                  onClick={(e) => handleLink(e, '/book-pickup')}
+                  className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                >
+                  Book a Pickup
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/dry-cleaners-randburg"
+                  onClick={(e) => handleLink(e, '/dry-cleaners-randburg')}
+                  className="inline-flex items-center min-h-[40px] text-sm text-[#8FD3E8] hover:underline"
+                >
+                  Dry Cleaners Randburg
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -173,6 +192,22 @@ export function Footer({ onNavigate, themeMode, onThemeChange }: FooterProps) {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/15 space-y-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
+            <span className="font-semibold text-white">Articles &amp; Guides:</span>
+            {ARTICLES.map((article, idx) => (
+              <span key={article.slug} className="inline-flex items-center gap-3">
+                {idx > 0 && <span aria-hidden="true" className="text-white/40">·</span>}
+                <a
+                  href={article.path}
+                  onClick={(e) => handleLink(e, article.path)}
+                  className="text-[#8FD3E8] hover:underline"
+                >
+                  {article.category}
+                </a>
+              </span>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
             <span className="font-semibold text-white">Areas Served:</span>
             {AREA_MICROSITES.map((area, idx) => (

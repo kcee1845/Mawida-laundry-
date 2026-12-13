@@ -1,3 +1,4 @@
+import { DRY_CLEANERS_RANDBURG_FAQS } from './articlesData';
 import {
   BUSINESS,
   CONTACT_FAQS,
@@ -27,12 +28,16 @@ function getRouteFaqs(pathname: string): FaqEntry[] {
     if (resolved.pathname === '/') return HOME_FAQS;
     if (resolved.pathname === '/services') return SERVICES_FAQS;
     if (resolved.pathname === '/contact') return CONTACT_FAQS;
+    if (resolved.pathname === '/dry-cleaners-randburg') return DRY_CLEANERS_RANDBURG_FAQS;
   }
   if (resolved.kind === 'service') {
     return SERVICES_FAQS;
   }
   if (resolved.kind === 'area') {
     return HOME_FAQS;
+  }
+  if (resolved.kind === 'article') {
+    return resolved.article.faqs;
   }
   return [];
 }
@@ -70,6 +75,7 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
     sameAs: [BUSINESS.directionsUrl],
     telephone: BUSINESS.phoneE164,
     email: BUSINESS.emails.general,
+    priceRange: '$$',
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -98,13 +104,21 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
       'Shoe Stretching',
       'Carpet Cleaning',
       'Commercial Laundry Services',
+      'Duvet and Curtain Cleaning',
+      'Door-to-Door Dry Cleaning Pickup',
     ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: BUSINESS.address.streetAddress,
       addressLocality: BUSINESS.address.addressLocality,
       addressRegion: BUSINESS.address.addressRegion,
+      postalCode: BUSINESS.address.postalCode,
       addressCountry: BUSINESS.address.addressCountry,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BUSINESS.address.geo.latitude,
+      longitude: BUSINESS.address.geo.longitude,
     },
     openingHoursSpecification: [
       {
@@ -147,6 +161,16 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
             'Customised commercial laundry for film production, hotels, restaurants and healthcare facilities in Johannesburg.',
         },
       },
+      {
+        '@type': 'Offer',
+        url: `${cleanOrigin}/book-pickup`,
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Door-to-Door Dry Cleaning Pickup & Delivery',
+          description:
+            'Scheduled collection and delivery across Ferndale, Bordeaux, Blairgowrie, Cresta, Linden, Northriding and Bryanston.',
+        },
+      },
     ],
   };
 
@@ -172,6 +196,9 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
       `${cleanOrigin}/`,
       `${cleanOrigin}/services`,
       `${cleanOrigin}/commercial-laundry`,
+      `${cleanOrigin}/blog`,
+      `${cleanOrigin}/book-pickup`,
+      `${cleanOrigin}/dry-cleaners-randburg`,
       `${cleanOrigin}/contact`,
       ...SERVICES.map((s) => `${cleanOrigin}/services/${s.id}`),
     ],
@@ -202,6 +229,21 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
         '@type': 'ListItem',
         position: 3,
         name: resolved.service.name,
+        item: canonicalUrl,
+      }
+    );
+  } else if (resolved.kind === 'article') {
+    breadcrumbItems.push(
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Articles',
+        item: `${cleanOrigin}/blog`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: resolved.article.headline,
         item: canonicalUrl,
       }
     );
@@ -253,6 +295,22 @@ export function buildStructuredDataGraph(pathname: string, origin: string) {
       provider: { '@id': `${cleanOrigin}/#business` },
       areaServed: areaServedNodes,
       url: canonicalUrl,
+    });
+  }
+
+  if (resolved.kind === 'article') {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${canonicalUrl}#article`,
+      headline: resolved.article.headline,
+      description: resolved.article.metaDescription,
+      datePublished: resolved.article.publishedDate,
+      dateModified: resolved.article.publishedDate,
+      inLanguage: 'en-ZA',
+      image: socialImageUrl,
+      author: { '@id': `${cleanOrigin}/#business` },
+      publisher: { '@id': `${cleanOrigin}/#business` },
+      mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
     });
   }
 
