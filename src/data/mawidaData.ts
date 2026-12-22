@@ -418,13 +418,6 @@ export const CLIENTS: ClientItem[] = [
     imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
     websiteUrl: 'https://www.lf-media.co.za/',
   },
-  {
-    name: 'Kamel Kross',
-    logoSrc: '/assets/aistudio/image_fc6446b8.png',
-    cardClass: 'bg-white border-[#D5DDE3] hover:border-[#076F85]/60 p-2.5',
-    imgClass: 'max-h-[80px] sm:max-h-[88px] max-w-full w-auto object-contain',
-    websiteUrl: 'https://kamelkross.com/',
-  },
 ];
 
 export const NEARBY_AREAS = [

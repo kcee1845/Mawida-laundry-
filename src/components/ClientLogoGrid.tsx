@@ -2,7 +2,7 @@ import { CLIENTS } from '../data/mawidaData';
 
 export function ClientLogoGrid() {
   return (
-    <ul className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <ul className="grid grid-cols-2 sm:grid-cols-4 gap-4">
       {CLIENTS.map((client) => {
         const img = (
           <img
@@ -18,7 +18,7 @@ export function ClientLogoGrid() {
         return (
           <li
             key={client.name}
-            className={`border rounded-xl h-24 sm:h-28 flex items-center justify-center overflow-hidden transition-colors last:col-span-2 last:sm:col-span-1 last:w-[calc(50%-0.5rem)] last:sm:w-full last:justify-self-center ${client.cardClass}`}
+            className={`border rounded-xl h-24 sm:h-28 flex items-center justify-center overflow-hidden transition-colors ${client.cardClass}`}
           >
             {client.websiteUrl ? (
               <a
